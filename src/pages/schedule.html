@@ -1,0 +1,47 @@
+<!-- title: Class Schedule | flowwithshubhangi -->
+<!-- description: Current yoga class times with Shubhangi in Mumbai and online. 45-minute Ashtanga-based sessions for every level. -->
+<!-- nav: schedule -->
+<!-- head: <link rel="stylesheet" href="portal/portal.css"> -->
+<!-- scripts: portal/api.js -->
+<section class="page-hero">
+  <div class="container">
+    <div class="section__head reveal">
+      <p class="eyebrow">Schedule</p>
+      <h1>Find your <em>time.</em></h1>
+      <p class="lead">Every class is 45 minutes. Times are Mumbai time (IST). Private sessions are arranged around you, so just ask.</p>
+    </div>
+    <div class="stack" id="schedule"><p class="empty">Loading the latest schedule&hellip;</p></div>
+    <div class="btn-row reveal">
+      <a class="btn" href="contact.html?interest=trial">Book a trial session</a>
+      <a class="btn btn--ghost" href="account.html">Already a client? Sign in to join</a>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="container reveal">
+    <h2>Can&rsquo;t see a time that <em>suits you?</em></h2>
+    <p>New batches start as soon as 4 people are ready, and private sessions fit around your day.</p>
+    <div class="btn-row"><a class="btn btn--light" href="contact.html">Tell me your preferred time</a></div>
+  </div>
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var F = window.FWS, box = document.getElementById("schedule");
+  var ORDER = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  var LABEL = { group: "Small group", online: "Online", home: "Home visit" };
+  F.api("GET", "/api/schedule").then(function (d) {
+    if (!d.batches.length) throw new Error("empty");
+    box.innerHTML = '<div class="panel"><div class="table-wrap"><table class="table"><thead><tr><th>Class</th><th>Days</th><th>Time</th><th>Where</th></tr></thead><tbody>' +
+      d.batches.map(function (b) {
+        var days = b.days.split(",").sort(function (a, c) { return ORDER.indexOf(a) - ORDER.indexOf(c); }).join(", ");
+        return "<tr><td><strong>" + F.esc(b.name) + '</strong><br><span class="p-small p-muted">' + LABEL[b.kind] + " · " + b.duration_min + " min</span></td><td>" + F.esc(days) +
+          "</td><td>" + F.time12(b.start_time) + "</td><td>" + F.esc(b.location || (b.kind === "online" ? "Online (live)" : "Mumbai")) + "</td></tr>";
+      }).join("") + "</tbody></table></div></div>";
+  }).catch(function () {
+    box.innerHTML = '<div class="panel panel--sand"><h3>New batches are forming</h3><p style="margin:0">Group classes run 3 days a week or Monday to Friday, with a minimum of 4 students. ' +
+      'Tell me which days and times suit you and I&rsquo;ll let you know as soon as a batch opens.</p></div>';
+  });
+});
+</script>

@@ -1,0 +1,29 @@
+<!-- title: Studio | flowwithshubhangi -->
+<!-- description: Admin. -->
+<!-- noindex: 1 -->
+<!-- bodyclass: is-portal is-admin -->
+<!-- head: <link rel="stylesheet" href="portal/portal.css"> -->
+<!-- scripts: portal/api.js, portal/admin.js -->
+<section class="portal">
+  <div class="container">
+    <p class="p-muted" id="aLoading" style="text-align:center;padding:80px 0">Opening the studio&hellip;</p>
+    <div id="aApp" hidden>
+      <div class="dash-head">
+        <div><p class="eyebrow">Studio</p><h1>Namaste, <em id="aName">Shubhangi</em>.</h1></div>
+        <div class="dash-actions"><button class="btn btn--ghost btn--small" type="button" id="aLogout">Sign out</button></div>
+      </div>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="today" aria-selected="true">Today</button>
+        <button role="tab" data-tab="clients" aria-selected="false">Clients</button>
+        <button role="tab" data-tab="batches" aria-selected="false">Classes &amp; batches</button>
+        <button role="tab" data-tab="payments" aria-selected="false">Payments</button>
+        <button role="tab" data-tab="activity" aria-selected="false">Activity</button>
+      </div>
+      <div id="tab-today"></div>
+      <div id="tab-clients" hidden></div>
+      <div id="tab-batches" hidden></div>
+      <div id="tab-payments" hidden></div>
+      <div id="tab-activity" hidden></div>
+    </div>
+  </div>
+</section>

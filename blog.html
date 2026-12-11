@@ -22,6 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body class="">
@@ -35,7 +36,9 @@
         <a href="yoga-classes.html">Classes</a>
         <a href="online-classes.html">Online</a>
         <a href="fees.html">Fees</a>
+        <a href="schedule.html">Schedule</a>
         <a href="blog.html" aria-current="page">Journal</a>
+        <a href="account.html" class="nav__account">Sign in</a>
         <a href="contact.html" class="btn btn--small">Book a Session</a>
       </nav>
       <button class="sound" id="soundToggle" type="button" aria-pressed="false" title="Play calm ambient sound">
@@ -56,24 +59,27 @@
       <h1>Notes for a more <em>spacious</em> life.</h1>
     </div>
     <div class="posts">
-      <article class="post reveal">
+      <a class="post reveal" href="journal-gentle-morning.html">
         <div class="post__img"><img src="assets/img/shubhangi-portrait-lg.webp" srcset="assets/img/shubhangi-portrait-sm.webp 720w, assets/img/shubhangi-portrait-lg.webp 1200w" sizes="(max-width: 800px) 100vw, 50vw" alt="Morning tea on a sunlit balcony" loading="lazy" decoding="async"></div>
-        <p class="post__tag">Ritual &middot; Coming soon</p>
+        <p class="post__tag">Ritual</p>
         <h3>A gentler way to start your morning</h3>
         <p>A five-minute ritual for arriving before the day begins.</p>
-      </article>
-      <article class="post reveal" data-delay="1">
+      <span class="link-arrow" style="margin-top:14px;align-self:flex-start">Read</span>
+      </a>
+      <a class="post reveal" data-delay="1" href="journal-rest-and-strength.html">
         <div class="post__img"><img src="assets/img/crow-pose-lg.webp" srcset="assets/img/crow-pose-sm.webp 720w, assets/img/crow-pose-lg.webp 1200w" sizes="(max-width: 800px) 100vw, 50vw" alt="Shubhangi balancing in crow pose" loading="lazy" decoding="async"></div>
-        <p class="post__tag">Practice &middot; Coming soon</p>
+        <p class="post__tag">Practice</p>
         <h3>What rest can teach us about strength</h3>
         <p>Why a quieter practice can be the most sustainable one.</p>
-      </article>
-      <article class="post reveal" data-delay="2">
+      <span class="link-arrow" style="margin-top:14px;align-self:flex-start">Read</span>
+      </a>
+      <a class="post reveal" data-delay="2" href="journal-yoga-working-day.html">
         <div class="post__img"><img src="assets/img/studio-stretch-lg.webp" srcset="assets/img/studio-stretch-sm.webp 720w, assets/img/studio-stretch-lg.webp 1200w" sizes="(max-width: 800px) 100vw, 50vw" alt="Shubhangi in a deep floor stretch, smiling" loading="lazy" decoding="async"></div>
-        <p class="post__tag">Everyday &middot; Coming soon</p>
+        <p class="post__tag">Everyday</p>
         <h3>Yoga for the working day</h3>
         <p>Small movements to soften long hours at a screen.</p>
-      </article>
+      <span class="link-arrow" style="margin-top:14px;align-self:flex-start">Read</span>
+      </a>
     </div>
   </div>
 </section>
@@ -98,23 +104,29 @@
         <a href="yoga-classes.html">Small group classes</a>
         <a href="private-sessions.html">Private sessions</a>
         <a href="online-classes.html">Online classes</a>
+        <a href="workplace.html">Workplace yoga</a>
+        <a href="schedule.html">Schedule</a>
+        <a href="fees.html">Fees</a>
       </nav>
       <nav class="footer__nav" aria-label="More">
         <p class="footer__label">More</p>
         <a href="about.html">About</a>
-        <a href="fees.html">Fees</a>
         <a href="blog.html">Journal</a>
-        <a href="contact.html">Book a Session</a>
+        <a href="breathe.html">Breathing space</a>
+        <a href="faq.html">FAQ</a>
+        <a href="account.html">Client sign in</a>
       </nav>
       <div class="footer__nav">
         <p class="footer__label">Say hello</p>
         <a href="mailto:hello@flowwithshubhangi.com">hello@flowwithshubhangi.com</a>
         <a href="https://wa.me/919930133366?text=Hi%20Shubhangi%2C%20I%20found%20your%20website%20and%20would%20like%20to%20know%20more%20about%20your%20yoga%20sessions." target="_blank" rel="noopener">WhatsApp</a>
+        
+        <a href="contact.html">Book a Session</a>
       </div>
     </div>
     <div class="container footer__base">
       <p>&copy; <span id="year">2026</span> flowwithshubhangi</p>
-      <a href="privacy.html">Privacy</a>
+      <span class="footer__legal"><a href="terms.html">Terms &amp; refunds</a><a href="privacy.html">Privacy</a></span>
     </div>
   </footer>
 

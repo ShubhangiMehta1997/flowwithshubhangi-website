@@ -42,7 +42,9 @@
     if (!btn || !AC) { if (btn) btn.hidden = true; return; }
     var label = btn.querySelector(".sound__label");
     var KEY = "fws-sound", ctx, master, bowlTimer, on = false, wanted = false;
-    try { wanted = localStorage.getItem(KEY) === "on"; } catch (e) {}
+    // On by default; a visitor's "off" choice is remembered.
+    wanted = true;
+    try { wanted = localStorage.getItem(KEY) !== "off"; } catch (e) {}
 
     function build() {
       ctx = new AC();
@@ -95,11 +97,15 @@
       if (document.hidden) stop(.6); else if (wanted && ctx) start();
     });
     window.addEventListener("pagehide", function () { stop(.2); });
-    // Returning visitors who chose sound: browsers need one tap/click before audio may play.
-    if (wanted) {
-      var resume = function () { if (wanted && !on && !document.hidden) start(); };
-      ["pointerdown", "keydown"].forEach(function (ev) { document.addEventListener(ev, resume, { once: true }); });
+    // Browsers only allow audio after the visitor's first tap, click or key press on the page.
+    // Start then (unless that first tap is on the sound button itself, which toggles instead).
+    var EVENTS = ["pointerdown", "keydown", "touchend"];
+    function resume(e) {
+      if (e && e.target && e.target.closest && e.target.closest("#soundToggle")) return;
+      EVENTS.forEach(function (ev) { document.removeEventListener(ev, resume, true); });
+      if (wanted && !on && !document.hidden) start();
     }
+    EVENTS.forEach(function (ev) { document.addEventListener(ev, resume, true); });
     render();
   })();
 

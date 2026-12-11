@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">{{base}}
+  <meta charset="utf-8">{{base}}{{robots}}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{title}}</title>
   <meta name="description" content="{{description}}">
@@ -22,6 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.webmanifest">{{head}}
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body class="{{body_class}}">
@@ -35,7 +36,9 @@
         <a href="yoga-classes.html"{{active_classes}}>Classes</a>
         <a href="online-classes.html"{{active_online}}>Online</a>
         <a href="fees.html"{{active_fees}}>Fees</a>
+        <a href="schedule.html"{{active_schedule}}>Schedule</a>
         <a href="blog.html"{{active_journal}}>Journal</a>
+        <a href="account.html" class="nav__account">Sign in</a>
         <a href="contact.html" class="btn btn--small"{{active_contact}}>Book a Session</a>
       </nav>
       <button class="sound" id="soundToggle" type="button" aria-pressed="false" title="Play calm ambient sound">
@@ -63,27 +66,33 @@
         <a href="yoga-classes.html">Small group classes</a>
         <a href="private-sessions.html">Private sessions</a>
         <a href="online-classes.html">Online classes</a>
+        <a href="workplace.html">Workplace yoga</a>
+        <a href="schedule.html">Schedule</a>
+        <a href="fees.html">Fees</a>
       </nav>
       <nav class="footer__nav" aria-label="More">
         <p class="footer__label">More</p>
         <a href="about.html">About</a>
-        <a href="fees.html">Fees</a>
         <a href="blog.html">Journal</a>
-        <a href="contact.html">Book a Session</a>
+        <a href="breathe.html">Breathing space</a>
+        <a href="faq.html">FAQ</a>
+        <a href="account.html">Client sign in</a>
       </nav>
       <div class="footer__nav">
         <p class="footer__label">Say hello</p>
         <a href="mailto:hello@flowwithshubhangi.com">hello@flowwithshubhangi.com</a>
         {{wa_footer}}
+        {{insta_footer}}
+        <a href="contact.html">Book a Session</a>
       </div>
     </div>
     <div class="container footer__base">
       <p>&copy; <span id="year">2026</span> flowwithshubhangi</p>
-      <a href="privacy.html">Privacy</a>
+      <span class="footer__legal"><a href="terms.html">Terms &amp; refunds</a><a href="privacy.html">Privacy</a></span>
     </div>
   </footer>
 
   {{wa_float}}
-  <script src="script.js" defer></script>
+  <script src="script.js" defer></script>{{scripts}}{{analytics}}
 </body>
 </html>

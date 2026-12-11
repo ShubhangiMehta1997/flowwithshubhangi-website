@@ -1,0 +1,77 @@
+<!-- title: Breathing Space | Free guided breathing | flowwithshubhangi -->
+<!-- description: A free guided breathing timer from Shubhangi: balanced, box and 4-7-8 breathing to calm the mind in a few minutes. -->
+<!-- nav: breathe -->
+<section class="page-hero">
+  <div class="container">
+    <div class="section__head reveal" style="text-align:center;margin-inline:auto">
+      <p class="eyebrow" style="justify-content:center">A free practice</p>
+      <h1>Breathing <em>space.</em></h1>
+      <p class="lead" style="margin-inline:auto">Sit comfortably, soften your shoulders and follow the circle. Even three minutes can change the shape of your day.</p>
+    </div>
+    <div class="breathe reveal">
+      <div class="breathe__controls">
+        <div class="chips" role="radiogroup" aria-label="Breathing pattern">
+          <label class="chip"><input type="radio" name="pattern" value="5,0,5,0" checked><span>Balanced · 5&ndash;5</span></label>
+          <label class="chip"><input type="radio" name="pattern" value="4,4,4,4"><span>Box · 4&ndash;4&ndash;4&ndash;4</span></label>
+          <label class="chip"><input type="radio" name="pattern" value="4,7,8,0"><span>Calm · 4&ndash;7&ndash;8</span></label>
+        </div>
+        <div class="chips" role="radiogroup" aria-label="Length">
+          <label class="chip"><input type="radio" name="mins" value="1"><span>1 min</span></label>
+          <label class="chip"><input type="radio" name="mins" value="3" checked><span>3 min</span></label>
+          <label class="chip"><input type="radio" name="mins" value="5"><span>5 min</span></label>
+        </div>
+      </div>
+      <div class="breathe__stage">
+        <div class="breathe__ring"><div class="breathe__orb" id="orb"></div></div>
+        <p class="breathe__phase" id="phase" aria-live="polite">Ready when you are</p>
+        <p class="breathe__time" id="left"></p>
+      </div>
+      <div class="btn-row" style="justify-content:center"><button class="btn" type="button" id="startBreath">Begin</button></div>
+      <p class="p-small" style="text-align:center;color:var(--sage);margin-top:18px">If you feel dizzy, return to normal breathing. During pregnancy, skip the breath holds and use Balanced breathing.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--linen">
+  <div class="container split">
+    <div class="reveal">
+      <p class="eyebrow">Go further</p>
+      <h2>Breath is where every practice <em>begins.</em></h2>
+      <p class="lead">Pranayama and breath awareness are woven into every session. Clients also get a personal home-practice plan in their account.</p>
+      <div class="btn-row"><a class="btn" href="contact.html?interest=trial">Book a trial session</a><a class="btn btn--ghost" href="journal-gentle-morning.html">Read: a gentler morning</a></div>
+    </div>
+    <div class="arch arch--soft reveal" data-delay="1">{{img:practice-mat|Shubhangi practising on her mat in warm window light}}</div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var orb = document.getElementById("orb"), phase = document.getElementById("phase"), left = document.getElementById("left"), btn = document.getElementById("startBreath");
+  var running = false, timer = null, endAt = 0;
+  function val(name) { return document.querySelector('input[name="' + name + '"]:checked').value; }
+  function stop(msg) {
+    running = false; clearTimeout(timer); btn.textContent = "Begin";
+    orb.style.transition = "transform 2s ease"; orb.style.transform = "scale(.55)";
+    phase.textContent = msg || "Ready when you are"; left.textContent = "";
+  }
+  function step(i, p) {
+    if (!running) return;
+    if (Date.now() >= endAt && i === 0) { stop("Well done. Notice how you feel."); return; }
+    var names = ["Breathe in", "Hold", "Breathe out", "Hold"], secs = p[i];
+    if (!secs) { step((i + 1) % 4, p); return; }
+    phase.textContent = names[i];
+    orb.style.transition = "transform " + secs + "s " + (i === 1 || i === 3 ? "linear" : "ease-in-out");
+    orb.style.transform = i === 0 ? "scale(1)" : i === 2 ? "scale(.55)" : orb.style.transform;
+    var remain = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+    left.textContent = Math.floor(remain / 60) + ":" + String(remain % 60).padStart(2, "0") + " left";
+    timer = setTimeout(function () { step((i + 1) % 4, p); }, secs * 1000);
+  }
+  btn.addEventListener("click", function () {
+    if (running) { stop(); return; }
+    running = true; btn.textContent = "Stop";
+    endAt = Date.now() + val("mins") * 60000;
+    step(0, val("pattern").split(",").map(Number));
+  });
+  document.addEventListener("visibilitychange", function () { if (document.hidden && running) stop("Paused. Begin again whenever you like."); });
+})();
+</script>

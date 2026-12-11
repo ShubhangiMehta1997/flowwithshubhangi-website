@@ -1,0 +1,150 @@
+<!-- title: My Practice | flowwithshubhangi -->
+<!-- description: Sign in to join your online class, see your sessions, progress and notes from Shubhangi. -->
+<!-- noindex: 1 -->
+<!-- bodyclass: is-portal -->
+<!-- head: <link rel="stylesheet" href="portal/portal.css"> -->
+<!-- scripts: portal/api.js, portal/account.js -->
+<section class="portal">
+  <div class="container">
+
+    <!-- Sign in -->
+    <div class="auth" id="vLogin" hidden>
+      <p class="eyebrow">My practice</p>
+      <h1>Welcome <em>back.</em></h1>
+      <p class="lead">Sign in to join your online class, see your sessions and track your progress.</p>
+      <form class="form" id="loginForm" novalidate>
+        <div class="field"><label for="lPhone">Phone number</label><input id="lPhone" type="tel" autocomplete="username" inputmode="tel" placeholder="e.g. 98200 12345" required></div>
+        <div class="field"><label for="lPass">Password</label><input id="lPass" type="password" autocomplete="current-password" required></div>
+        <div class="btn-row" style="margin-top:4px"><button class="btn" type="submit">Sign in</button></div>
+        <p class="msg" id="loginMsg" role="status" aria-live="polite"></p>
+      </form>
+      <p class="auth__help">New here? Use the personal link Shubhangi sent you on WhatsApp to set your password.<br>
+        Forgotten your password? <a id="forgotLink" href="#" target="_blank" rel="noopener">Message Shubhangi</a> for a new link.</p>
+      <p class="auth__help">Not a client yet? <a href="fees.html">See classes &amp; fees</a> or <a href="contact.html">book a session</a>.</p>
+    </div>
+
+    <!-- Set password from invite link -->
+    <div class="auth" id="vInvite" hidden>
+      <p class="eyebrow">Welcome</p>
+      <h1>Namaste, <em id="invName">friend</em>.</h1>
+      <p class="lead">Choose a password for your account. You&rsquo;ll sign in with your phone number and this password.</p>
+      <form class="form" id="inviteForm" novalidate>
+        <div class="field"><label for="iPass">New password <span class="p-muted">(at least 8 characters)</span></label><input id="iPass" type="password" autocomplete="new-password" minlength="8" required></div>
+        <div class="field"><label for="iPass2">Type it again</label><input id="iPass2" type="password" autocomplete="new-password" minlength="8" required></div>
+        <label class="check" id="consentRow"><input type="checkbox" id="iConsent">
+          <span>I agree that Shubhangi may keep my session records, payments, progress check-ins and any health notes I choose to share, only to guide my practice. I can ask for them to be deleted at any time. See the <a href="privacy.html" target="_blank">privacy note</a>.</span></label>
+        <div class="btn-row" style="margin-top:4px"><button class="btn" type="submit">Set password &amp; continue</button></div>
+        <p class="msg" id="inviteMsg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+
+    <!-- First-time goals -->
+    <div class="auth" id="vOnboard" hidden style="max-width:640px">
+      <p class="eyebrow">Your intentions</p>
+      <h1>What would you like your practice to <em>give you?</em></h1>
+      <p class="lead">Choose as many as you like. Shubhangi uses this to shape your sessions, and your dashboard tracks them.</p>
+      <form class="form" id="onboardForm" novalidate>
+        <fieldset class="field"><legend>My goals</legend><div class="chips" id="goalChips"></div></fieldset>
+        <div class="field"><label for="oExp">Your yoga experience</label>
+          <select id="oExp"><option value="">Choose one</option><option>New to yoga</option><option>Some experience</option><option>Regular practice</option></select></div>
+        <div class="field"><label for="oHealth">Anything Shubhangi should know? <span class="p-muted">(optional: injuries, pain, pregnancy, conditions)</span></label>
+          <textarea id="oHealth" placeholder="Only share what you're comfortable with."></textarea></div>
+        <div class="btn-row" style="margin-top:4px"><button class="btn" type="submit">Go to my dashboard</button><button class="btn btn--ghost" type="button" id="skipOnboard">Skip for now</button></div>
+        <p class="msg" id="onboardMsg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="vDash" hidden>
+      <div class="dash-head">
+        <div>
+          <p class="eyebrow">My practice</p>
+          <h1>Namaste, <em id="dName"></em>.</h1>
+        </div>
+        <div class="dash-actions">
+          <button class="btn btn--ghost btn--small" type="button" id="printBtn">Monthly summary</button>
+          <button class="btn btn--ghost btn--small" type="button" id="profileBtn">Profile</button>
+          <button class="btn btn--ghost btn--small" type="button" id="logoutBtn">Sign out</button>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div id="nextBox"></div>
+        <div class="grid grid--4" id="tiles"></div>
+
+        <div class="grid grid--2">
+          <div class="panel">
+            <div class="panel__head"><h2>Your practice rhythm</h2><span class="p-muted p-small" id="calCaption"></span></div>
+            <div class="cal" id="cal" role="img"></div>
+            <div class="cal-key"><span><i></i>No session</span><span><i class="on"></i>Practised</span></div>
+            <h3 style="margin-top:26px">Sessions by month</h3>
+            <div id="monthChart"></div>
+          </div>
+          <div class="panel">
+            <div class="panel__head"><h2>Milestones</h2><span class="p-muted p-small" id="nextMilestone"></span></div>
+            <div class="badges" id="badges"></div>
+            <div id="streakBox" style="margin-top:22px"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel__head"><h2>How you&rsquo;re feeling</h2><button class="btn btn--small no-print" type="button" id="checkinBtn">Monthly check-in</button></div>
+          <p class="p-muted p-small" style="margin-top:-6px">Rate each from 1 to 10 once a month. Watching these numbers change is one of the most rewarding parts of a steady practice.</p>
+          <form class="mini no-print" id="checkinForm" hidden style="margin:18px 0 24px"></form>
+          <div class="grid grid--3" id="sparks"></div>
+          <details style="margin-top:16px"><summary class="p-small p-muted" style="cursor:pointer">See all check-ins as a table</summary><div class="table-wrap" id="checkinTable" style="margin-top:12px"></div></details>
+        </div>
+
+        <div class="grid grid--2">
+          <div class="panel panel--sand">
+            <h2>Notes from Shubhangi</h2>
+            <div class="stack" id="notes"></div>
+          </div>
+          <div class="panel panel--sand">
+            <h2>Your home practice</h2>
+            <div id="plan"></div>
+            <p class="p-small" style="margin-top:16px"><a class="link-arrow" href="breathe.html">Open the breathing space</a></p>
+          </div>
+        </div>
+
+        <div class="grid grid--2">
+          <div class="panel">
+            <h2>Packages</h2>
+            <div class="table-wrap" id="packages"></div>
+          </div>
+          <div class="panel">
+            <h2>Payments</h2>
+            <div class="table-wrap" id="payments"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Session history</h2>
+          <div class="table-wrap" id="history"></div>
+        </div>
+
+        <div class="panel" id="profilePanel" hidden>
+          <div class="panel__head"><h2>Profile</h2><button class="linkish" type="button" id="closeProfile">Close</button></div>
+          <div class="grid grid--2">
+            <form class="mini" id="goalsForm">
+              <label>Email (optional)<input id="pEmail" type="email" autocomplete="email"></label>
+              <div><span class="p-small p-muted">My goals</span><div class="chips" id="pGoals" style="margin-top:8px"></div></div>
+              <div><button class="btn btn--small" type="submit">Save</button></div>
+              <p class="msg" id="goalsMsg"></p>
+            </form>
+            <form class="mini" id="pwForm">
+              <label>Current password<input id="pwCur" type="password" autocomplete="current-password"></label>
+              <label>New password<input id="pwNew" type="password" autocomplete="new-password" minlength="8"></label>
+              <div><button class="btn btn--small btn--ghost" type="submit">Change password</button></div>
+              <p class="msg" id="pwMsg"></p>
+            </form>
+          </div>
+        </div>
+
+        <p class="p-small p-muted no-print" id="installHint" hidden>Tip: add this page to your home screen to open your practice like an app.</p>
+      </div>
+    </div>
+
+    <p class="p-muted" id="vLoading" style="text-align:center;padding:80px 0">Loading your practice&hellip;</p>
+  </div>
+</section>
