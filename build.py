@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 SRC = ROOT / "src"
-SITE = "https://www.flowwithshubhangi.com"
+SITE = "https://flowwithshubhangi.com"
 NAV_KEYS = ["about", "classes", "online", "journal", "contact"]
 
 # WhatsApp: country code + number, digits only (e.g. "919876543210"). Leave "" to hide the buttons.
