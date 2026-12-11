@@ -1,0 +1,68 @@
+<!-- title: Book a Session | flowwithshubhangi -->
+<!-- description: Tell Shubhangi a little about what you're looking for, and she'll suggest the most supportive place to begin. Yoga in Mumbai and online. -->
+<!-- nav: contact -->
+<section class="page-hero">
+  <div class="container contact-grid">
+    <div class="reveal">
+      <p class="eyebrow">Book a Session</p>
+      <h1>Let&rsquo;s begin with a <em>conversation.</em></h1>
+      <p class="lead">Tell me a little about what you&rsquo;re looking for, and I&rsquo;ll suggest the most supportive place to begin.</p>
+      <div class="contact-aside">
+        <div>
+          <p class="footer__label">Email</p>
+          <a href="mailto:hello@flowwithshubhangi.com">hello@flowwithshubhangi.com</a>
+        </div>
+        <div>
+          <p class="footer__label">Where</p>
+          <p class="lead" style="margin:0">Mumbai &middot; Online worldwide</p>
+        </div>
+      </div>
+    </div>
+
+    <form class="form reveal" data-delay="1" id="bookingForm" action="https://formsubmit.co/ajax/hello@flowwithshubhangi.com" method="POST">
+      <input type="hidden" name="_subject" value="New enquiry from flowwithshubhangi.com">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <fieldset class="field">
+        <legend>I&rsquo;m interested in</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="interest" value="Trial session" data-key="trial"><span>A trial session</span></label>
+          <label class="chip"><input type="radio" name="interest" value="Small group classes (Mumbai)" data-key="group"><span>Small group classes</span></label>
+          <label class="chip"><input type="radio" name="interest" value="Private sessions" data-key="private"><span>Private sessions</span></label>
+          <label class="chip"><input type="radio" name="interest" value="Online classes" data-key="online"><span>Online classes</span></label>
+          <label class="chip"><input type="radio" name="interest" value="Free 15 minute call" data-key="call"><span>A free 15 minute call</span></label>
+        </div>
+      </fieldset>
+
+      <div class="form__row">
+        <div class="field">
+          <label for="f-name">Your name</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="f-email">Email</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required>
+        </div>
+      </div>
+      <div class="form__row">
+        <div class="field">
+          <label for="f-phone">Phone / WhatsApp <span aria-hidden="true">(optional)</span></label>
+          <input id="f-phone" name="phone" type="tel" autocomplete="tel">
+        </div>
+        <div class="field">
+          <label for="f-where">Where are you based?</label>
+          <input id="f-where" name="location" type="text" placeholder="e.g. Bandra, Mumbai or London">
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-msg">What are you looking for?</label>
+        <textarea id="f-msg" name="message" required placeholder="A little about you, your body and what you&rsquo;d like from your practice."></textarea>
+      </div>
+      <div class="btn-row" style="margin-top:4px"><button class="btn" type="submit">Send message</button></div>
+      <p class="form__status" id="formStatus" role="status" aria-live="polite"></p>
+      <p class="form__note">Your details are only used to reply to you. See the <a href="privacy.html">privacy note</a>.</p>
+    </form>
+  </div>
+</section>
