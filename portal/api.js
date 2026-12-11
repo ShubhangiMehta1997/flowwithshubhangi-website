@@ -2,7 +2,7 @@
 (function () {
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   // Set after the Worker is deployed (see README). Local testing talks to `wrangler dev`.
-  var API_BASE = LOCAL ? "http://127.0.0.1:8787" : "https://fws-portal-api.flowwithshubhangi.workers.dev";
+  var API_BASE = LOCAL ? "http://127.0.0.1:8787" : "https://fws-portal-api.fws-portal-api.workers.dev";
   var KEY = "fws-token";
   var WHATSAPP = "919930133366";
 
