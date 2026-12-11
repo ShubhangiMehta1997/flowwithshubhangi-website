@@ -380,3 +380,10 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
 .breathe__orb { width: 44%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #c98a72, var(--clay) 55%, var(--clay-dark)); box-shadow: 0 20px 60px rgba(167, 102, 79, .28); transform: scale(.7); transition-property: transform; transition-timing-function: cubic-bezier(.45, 0, .55, 1); }
 .breathe__phase { font: 400 clamp(26px, 3vw, 34px)/1.2 var(--serif); margin: 30px 0 6px; min-height: 1.2em; }
 .breathe__time { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--sage); min-height: 1em; margin: 0; }
+
+/* Sound is on but waiting for the browser's first tap */
+.sound--waiting { background: var(--clay); border-color: var(--clay); color: var(--cream) !important; animation: soundCue 2.8s ease-in-out infinite; }
+.sound--waiting .sound__bars i { animation: none !important; height: 6px; }
+@keyframes soundCue { 0%, 100% { box-shadow: 0 0 0 0 rgba(167, 102, 79, .35); } 50% { box-shadow: 0 0 0 8px rgba(167, 102, 79, 0); } }
+@media (max-width: 520px) { .sound--waiting .sound__label { display: inline; } }
+@media (prefers-reduced-motion: reduce) { .sound--waiting { animation: none; } }

@@ -75,9 +75,12 @@
       var t = ctx.currentTime; master.gain.cancelScheduledValues(t);
       master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(to, t + secs);
     }
+    function playing() { return on && ctx && ctx.state === "running"; }
     function start() {
       if (!ctx) build();
-      ctx.resume(); on = true; fade(.55, 3); clearTimeout(bowlTimer); bowlTimer = setTimeout(bowl, 2500);
+      var p = ctx.resume();
+      on = true; fade(.55, 3); clearTimeout(bowlTimer); bowlTimer = setTimeout(bowl, 2500);
+      if (p && p.then) p.then(render, render); else render();
     }
     function stop(secs) {
       on = false; clearTimeout(bowlTimer);
@@ -85,25 +88,34 @@
       fade(0, secs); setTimeout(function () { if (!on) ctx.suspend(); }, secs * 1000 + 100);
     }
     function render() {
-      btn.setAttribute("aria-pressed", wanted); label.textContent = wanted ? "Sound on" : "Sound off";
-      btn.title = wanted ? "Turn off ambient sound" : "Play calm ambient sound";
+      var waiting = wanted && !playing() && !document.hidden;
+      btn.setAttribute("aria-pressed", wanted);
+      btn.classList.toggle("sound--waiting", waiting);
+      label.textContent = waiting ? "Tap for sound" : wanted ? "Sound on" : "Sound off";
+      btn.title = waiting ? "Play calm ambient sound" : wanted ? "Turn off ambient sound" : "Play calm ambient sound";
     }
     btn.addEventListener("click", function () {
+      // If sound is meant to be on but the browser hasn't let it start yet, this tap starts it.
+      if (wanted && !playing()) { start(); return; }
       wanted = !wanted; try { localStorage.setItem(KEY, wanted ? "on" : "off"); } catch (e) {}
       render(); wanted ? start() : stop(1.2);
     });
     // Pause when the visitor switches tab, minimises or leaves; resume gently when they return.
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) stop(.6); else if (wanted && ctx) start();
+      render();
     });
     window.addEventListener("pagehide", function () { stop(.2); });
     // Browsers only allow audio after the visitor's first tap, click or key press on the page.
     // Start then (unless that first tap is on the sound button itself, which toggles instead).
-    var EVENTS = ["pointerdown", "keydown", "touchend"];
+    // Keep listening until the audio is actually running (a touch "pointerdown" alone is not
+    // enough for mobile browsers; the following "touchend" or "click" is).
+    var EVENTS = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
     function resume(e) {
       if (e && e.target && e.target.closest && e.target.closest("#soundToggle")) return;
-      EVENTS.forEach(function (ev) { document.removeEventListener(ev, resume, true); });
-      if (wanted && !on && !document.hidden) start();
+      if (!wanted || document.hidden) return;
+      if (!playing()) start();
+      if (ctx && ctx.state === "running") EVENTS.forEach(function (ev) { document.removeEventListener(ev, resume, true); });
     }
     EVENTS.forEach(function (ev) { document.addEventListener(ev, resume, true); });
     render();

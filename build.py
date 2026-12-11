@@ -26,7 +26,7 @@ NAV_KEYS = ["about", "classes", "online", "fees", "schedule", "journal", "faq", 
 WHATSAPP = "919930133366"
 PHONE_DISPLAY = "+91 99301 33366"
 # Optional links: leave "" to hide.
-INSTAGRAM = ""          # e.g. "https://www.instagram.com/flowwithshubhangi"
+INSTAGRAM = "https://www.instagram.com/flowwithshubhangi/"
 GOOGLE_REVIEW_URL = ""  # the "Ask for reviews" link from Google Business Profile
 CF_ANALYTICS_TOKEN = "" # Cloudflare Web Analytics token (cookie-free visitor stats)
 WA_TEXT = "Hi%20Shubhangi%2C%20I%20found%20your%20website%20and%20would%20like%20to%20know%20more%20about%20your%20yoga%20sessions."
@@ -44,7 +44,7 @@ REVIEWS_HTML = f'''<section class="section section--linen">
 
 
 def business_jsonld():
-    offer = lambda name, price, desc: {"@type": "Offer", "name": name, "price": price, "priceCurrency": "INR", "description": desc}
+    offer = lambda name, desc: {"@type": "Offer", "itemOffered": {"@type": "Service", "name": name, "description": desc}}
     data = {
         "@context": "https://schema.org",
         "@type": "SportsActivityLocation",
@@ -56,15 +56,16 @@ def business_jsonld():
         "logo": SITE + "/assets/icon-512.png",
         "telephone": "+" + WHATSAPP,
         "email": "hello@flowwithshubhangi.com",
-        "priceRange": "₹250 to ₹700 per session",
         "address": {"@type": "PostalAddress", "addressLocality": "Mumbai", "addressRegion": "Maharashtra", "addressCountry": "IN"},
         "areaServed": [{"@type": "City", "name": "Mumbai"}, {"@type": "Country", "name": "India"}],
         "founder": {"@type": "Person", "name": "Shubhangi", "jobTitle": "Yoga teacher"},
         "knowsAbout": ["Ashtanga yoga", "Prenatal yoga", "Postpartum yoga", "Pain management", "Kids yoga", "Senior yoga",
                        "Weight management", "Meditation", "Pranayama", "Alignment"],
-        "makesOffer": [offer("Group yoga class", 250, "Small group class in Mumbai, per session"),
-                       offer("Live online yoga class", 500, "Live online class, per session"),
-                       offer("Private home session", 700, "One-to-one session at your home in Mumbai, per session")],
+        "makesOffer": [offer("Small group yoga classes", "Small group classes in Mumbai"),
+                       offer("Live online yoga classes", "One-to-one live online classes, worldwide"),
+                       offer("Private home yoga sessions", "One-to-one sessions at your home in Mumbai"),
+                       offer("Prenatal and postpartum yoga", "Yoga before and after birth"),
+                       offer("Workplace yoga", "Yoga sessions for teams")],
         "sameAs": [x for x in [INSTAGRAM] if x],
     }
     return '\n  <script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + "</script>"

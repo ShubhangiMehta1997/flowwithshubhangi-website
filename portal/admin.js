@@ -4,9 +4,9 @@
   var DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   var KIND_LABEL = { group: "Group", online: "1:1 Online", home: "1:1 Home visit", trial: "Trial", other: "Other" };
   var PRESETS = [
-    ["group", 12, 3000, "Group · 12 sessions"], ["group", 20, 5000, "Group · Mon–Fri"],
-    ["online", 12, 6000, "Online · 12 sessions"], ["online", 20, 10000, "Online · Mon–Fri"],
-    ["home", 12, 8400, "Home visit · 12 sessions"], ["home", 20, 14000, "Home visit · Mon–Fri"],
+    ["group", 12, 0, "Group · 12 sessions"], ["group", 20, 0, "Group · Mon–Fri"],
+    ["online", 12, 0, "Online · 12 sessions"], ["online", 20, 0, "Online · Mon–Fri"],
+    ["home", 12, 0, "Home visit · 12 sessions"], ["home", 20, 0, "Home visit · Mon–Fri"],
     ["trial", 1, 0, "Trial session"]];
   var CHECKS = ["flexibility", "strength", "energy", "sleep", "calm", "pain"];
   var clients = [], batches = [], current = null;
@@ -218,7 +218,7 @@
     $$("[data-preset]", box).forEach(function (b) {
       b.addEventListener("click", function () {
         var p = PRESETS[+b.dataset.preset], f = $("#pkgForm");
-        f.kind.value = p[0]; f.sessions_total.value = p[1]; f.price.value = p[2]; f.title.value = p[3];
+        f.kind.value = p[0]; f.sessions_total.value = p[1]; if (p[2]) f.price.value = p[2]; f.title.value = p[3];
         if (p[0] !== "trial") { var d = new Date(F.todayMumbai() + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + (p[1] >= 20 ? 31 : 45)); f.expires_on.value = d.toISOString().slice(0, 10); }
         else f.expires_on.value = "";
       });
