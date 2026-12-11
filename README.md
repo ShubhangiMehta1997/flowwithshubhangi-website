@@ -22,4 +22,4 @@ GitHub Pages publishes the push within about a minute.
 
 - The booking form posts to FormSubmit (formsubmit.co) for `hello@flowwithshubhangi.com`. The first submission sends an activation email to that inbox, which must be confirmed once.
 - `hello@flowwithshubhangi.com` is a Spaceship email-forwarding alias.
-- DNS is at Spaceship: four A records for `@` (185.199.108-111.153) and `www` CNAME to the GitHub account's `github.io` host. Keep the email-forwarding MX/TXT records intact.
+- DNS is at Spaceship: four A records for `@` (185.199.108-111.153) and `www` CNAME to `shubhangimehta1997.github.io`. The primary domain is `www.flowwithshubhangi.com` (the bare domain redirects to it). Keep the email-forwarding MX/TXT records intact.

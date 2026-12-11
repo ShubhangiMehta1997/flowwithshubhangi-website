@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://flowwithshubhangi.com/sitemap.xml
+Sitemap: https://www.flowwithshubhangi.com/sitemap.xml
