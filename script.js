@@ -21,20 +21,17 @@
   onScroll();
 
   // Reveal on scroll
-  var items = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
-      });
-    }, { rootMargin: "0px 0px -8% 0px" });
-    items.forEach(function (el) { io.observe(el); });
-  } else {
-    items.forEach(function (el) { el.classList.add("is-in"); });
+  var io = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
+    });
+  }, { rootMargin: "0px 0px -8% 0px" }) : null;
+  function initReveal() {
+    document.querySelectorAll("#main .reveal:not(.is-in)").forEach(function (el) { io ? io.observe(el) : el.classList.add("is-in"); });
   }
 
 
-  // Ambient sound: off by default, generated live (soft drone + occasional singing bowl).
+  // Ambient sound: on by default, generated live (soft drone + occasional singing bowl).
   // Fades out whenever the tab is hidden or the window is minimised; remembers the visitor's choice.
   (function () {
     var btn = document.getElementById("soundToggle");
@@ -125,6 +122,7 @@
   if (year) year.textContent = new Date().getFullYear();
 
   // Booking form: preselect what the visitor clicked (contact.html?interest=private)
+  function initForm() {
   var form = document.getElementById("bookingForm");
   if (!form) return;
   var interest = new URLSearchParams(location.search).get("interest");
@@ -154,4 +152,69 @@
       })
       .finally(function () { btn.disabled = false; });
   });
+  }
+
+  function initPage() { initReveal(); initForm(); }
+  initPage();
+
+  // Soft page changes: links within the site swap the page content instead of reloading the
+  // whole page, so the ambient sound keeps playing as visitors move around. Every page is still
+  // a real, separate HTML file, so search engines, shared links and refresh behave as usual.
+  var OWN_SCRIPTS = /(^|\/)(account|admin)(\.html)?$/;   // these pages run their own code: load normally
+  function softTarget(a) {
+    if (!a || !a.href || (a.target && a.target !== "_self") || a.hasAttribute("download")) return null;
+    var url = new URL(a.href, location.href);
+    if (url.origin !== location.origin) return null;
+    if (OWN_SCRIPTS.test(url.pathname) || OWN_SCRIPTS.test(location.pathname)) return null;
+    var last = url.pathname.split("/").pop();
+    if (last.indexOf(".") !== -1 && !/\.html$/.test(last)) return null;   // files such as images or the sitemap
+    if (url.pathname === location.pathname && url.search === location.search) return url.hash ? null : url;
+    return url;
+  }
+  function go(href, push) {
+    root.classList.add("is-loading");
+    fetch(href, { credentials: "same-origin" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (html) {
+        var doc = new DOMParser().parseFromString(html, "text/html");
+        var next = doc.getElementById("main");
+        if (!next) throw new Error("no main");
+        document.dispatchEvent(new Event("fws:leave"));
+        if (push) history.pushState({ soft: true }, "", href);
+        document.title = doc.title;
+        [['meta[name="description"]', "content"], ['link[rel="canonical"]', "href"]].forEach(function (x) {
+          var a = document.querySelector(x[0]), b = doc.querySelector(x[0]);
+          if (a && b) a.setAttribute(x[1], b.getAttribute(x[1]));
+        });
+        document.body.className = doc.body.className;
+        var fresh = doc.querySelectorAll("#navLinks a");
+        document.querySelectorAll("#navLinks a").forEach(function (a, i) {
+          if (fresh[i] && fresh[i].hasAttribute("aria-current")) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+        });
+        var main = document.getElementById("main");
+        main.replaceWith(next);
+        next.querySelectorAll("script").forEach(function (old) {   // run the page's own scripts
+          if (old.type && old.type !== "text/javascript") return;
+          var sc = document.createElement("script"); sc.text = old.textContent; old.replaceWith(sc);
+        });
+        root.classList.remove("nav-open");
+        if (toggle) { toggle.setAttribute("aria-expanded", "false"); toggle.setAttribute("aria-label", "Open menu"); }
+        var hash = new URL(href, location.href).hash, target = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
+        next.setAttribute("tabindex", "-1"); next.focus({ preventScroll: true });
+        initPage(); onScroll();
+      })
+      .catch(function () { location.href = href; })
+      .finally(function () { root.classList.remove("is-loading"); });
+  }
+  if (window.fetch && window.DOMParser && history.pushState) {
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var url = softTarget(e.target.closest && e.target.closest("a"));
+      if (!url) return;
+      e.preventDefault();
+      go(url.href, true);
+    });
+    window.addEventListener("popstate", function () { go(location.href, false); });
+  }
 })();

@@ -387,3 +387,10 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
 @keyframes soundCue { 0%, 100% { box-shadow: 0 0 0 0 rgba(167, 102, 79, .35); } 50% { box-shadow: 0 0 0 8px rgba(167, 102, 79, 0); } }
 @media (max-width: 520px) { .sound--waiting .sound__label { display: inline; } }
 @media (prefers-reduced-motion: reduce) { .sound--waiting { animation: none; } }
+
+/* Soft page changes */
+#main:focus { outline: none; }
+#main { transition: opacity .25s var(--ease); }
+.is-loading #main { opacity: .55; }
+/* Fixed width so the label change ("Tap for sound" to "Sound on") never shifts the menu mid-click */
+@media (min-width: 521px) { .sound { min-width: 136px; justify-content: center; } }

@@ -72,6 +72,11 @@
     endAt = Date.now() + val("mins") * 60000;
     step(0, val("pattern").split(",").map(Number));
   });
-  document.addEventListener("visibilitychange", function () { if (document.hidden && running) stop("Paused. Begin again whenever you like."); });
+  function onHide() { if (document.hidden && running) stop("Paused. Begin again whenever you like."); }
+  document.addEventListener("visibilitychange", onHide);
+  // Leaving this page within the site: stop the timer and tidy up.
+  document.addEventListener("fws:leave", function () {
+    running = false; clearTimeout(timer); document.removeEventListener("visibilitychange", onHide);
+  }, { once: true });
 })();
 </script>
