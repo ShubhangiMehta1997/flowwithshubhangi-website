@@ -345,3 +345,12 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
 .nav__links { margin-left: auto; }
 .sound { margin-left: 22px; }
 @media (max-width: 980px) { .sound { margin-left: auto; } }
+
+/* Specialities */
+.specialities { align-items: center; }
+.chips-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.chips-list li { padding: 13px 22px; border-radius: 999px; background: var(--cream); border: 1px solid var(--stone); font: 400 clamp(19px, 1.6vw, 22px)/1 var(--serif); }
+.chips-list li:nth-child(2), .chips-list li:nth-child(3), .chips-list li:nth-child(4) { background: var(--forest); border-color: var(--forest); color: var(--cream); }
+.age-badge { display: inline-flex; align-items: center; gap: 16px; margin-top: 18px; }
+.age-badge strong { font: italic 400 56px/1 var(--serif); color: var(--clay); }
+.age-badge span { font-size: 14px; letter-spacing: .06em; color: var(--sage); max-width: 9em; line-height: 1.4; }
