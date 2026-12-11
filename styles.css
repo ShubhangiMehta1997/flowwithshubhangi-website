@@ -274,3 +274,17 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
   .footer__base { flex-direction: column; }
   .btn-row .btn { width: 100%; justify-content: center; }
 }
+
+/* WhatsApp floating button */
+.wa-float {
+  position: fixed; right: 20px; bottom: 20px; z-index: 40;
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 13px 20px 13px 16px; border-radius: 999px;
+  background: var(--forest); color: var(--cream); text-decoration: none;
+  font: 400 14px/1 var(--sans); letter-spacing: .02em;
+  box-shadow: 0 14px 30px -12px rgba(38, 51, 44, .55);
+  transition: background .3s var(--ease), transform .3s var(--ease);
+}
+.wa-float:hover { background: var(--clay); transform: translateY(-2px); }
+.nav-open .wa-float { display: none; }
+@media (max-width: 520px) { .wa-float { padding: 14px; } .wa-float span { display: none; } }
