@@ -12,6 +12,7 @@ Each page file starts with metadata comments:
 Images: write {{img:NAME|alt text|optional-class}} and it becomes a responsive <img>
 using assets/img/NAME-sm.webp and assets/img/NAME-lg.webp.
 """
+import hashlib
 import json
 import re
 from datetime import date
@@ -71,6 +72,18 @@ def business_jsonld():
     return '\n  <script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + "</script>"
 
 
+def versioned(html):
+    """Append ?v=<content hash> to local CSS/JS links so browsers always fetch the latest version."""
+    def add(m):
+        path = m.group(2)
+        f = ROOT / path
+        if not f.is_file():
+            return m.group(0)
+        v = hashlib.sha1(f.read_bytes()).hexdigest()[:8]
+        return f'{m.group(1)}{path}?v={v}"'
+    return re.sub(r'((?:href|src)=")((?:portal/)?[\w-]+\.(?:css|js))"', add, html)
+
+
 def img(match):
     name, alt, *rest = [p.strip() for p in match.group(1).split("|")]
     cls = f' class="{rest[0]}"' if rest and rest[0] else ""
@@ -110,6 +123,7 @@ for page in pages:
                 .replace("{{analytics}}", f"\n  <script defer src=\"https://static.cloudflareinsights.com/beacon.min.js\" data-cf-beacon='{{\"token\": \"{CF_ANALYTICS_TOKEN}\"}}'></script>" if CF_ANALYTICS_TOKEN else "")
                 .replace("{{reviews}}", REVIEWS_HTML if GOOGLE_REVIEW_URL else ""))
     html = re.sub(r"\{\{img:(.*?)\}\}", img, html)
+    html = versioned(html)
     (ROOT / f"{name}.html").write_text(html, encoding="utf-8", newline="\n")
     if name != "404" and not meta.get("noindex"):
         sitemap.append(SITE + url_path)

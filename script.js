@@ -38,12 +38,15 @@
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!btn || !AC) { if (btn) btn.hidden = true; return; }
     var label = btn.querySelector(".sound__label");
-    var KEY = "fws-sound", ctx, master, bowlTimer, on = false, wanted = false;
+    // v2: earlier test choices are forgotten once, so everyone starts with sound on.
+    var KEY = "fws-sound-v2", ctx, master, bowlTimer, on = false, wanted = false;
     // On by default; a visitor's "off" choice is remembered.
     wanted = true;
     try { wanted = localStorage.getItem(KEY) !== "off"; } catch (e) {}
 
     function build() {
+      // iPhone/iPad: play like music (as YouTube does) rather than as a muted-by-silent-switch effect.
+      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
       ctx = new AC();
       master = ctx.createGain(); master.gain.value = 0;
       var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 900;
