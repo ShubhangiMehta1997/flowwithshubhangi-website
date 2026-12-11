@@ -95,7 +95,7 @@ h1 em, h2 em { font-style: italic; color: var(--clay); }
 .nav-open .nav__toggle span:first-child { top: 21.5px; transform: rotate(45deg); }
 .nav-open .nav__toggle span:last-child { top: 21.5px; transform: rotate(-45deg); }
 
-@media (max-width: 860px) {
+@media (max-width: 980px) {
   .nav__toggle { display: block; }
   .nav__links {
     position: fixed; inset: 84px 0 auto 0; height: calc(100dvh - 84px);
@@ -288,3 +288,43 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
 .wa-float:hover { background: var(--clay); transform: translateY(-2px); }
 .nav-open .wa-float { display: none; }
 @media (max-width: 520px) { .wa-float { padding: 14px; } .wa-float span { display: none; } }
+
+/* Fees */
+.prices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: stretch; }
+.price { display: flex; flex-direction: column; background: var(--linen); border-radius: 20px; padding: 38px 32px 32px; border: 1px solid transparent; }
+.price--featured { background: var(--sand); border-color: var(--stone); }
+.price__tag { font: 500 11px/1.4 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--clay); margin-bottom: 14px; }
+.price__name { font-size: clamp(30px, 2.8vw, 38px); margin-bottom: 18px; }
+.price__amount { color: var(--sage); margin-bottom: 22px; }
+.price__amount span { display: block; font: 400 56px/1 var(--serif); color: var(--forest); margin-bottom: 6px; }
+.price__list { list-style: none; padding: 0; margin: 0 0 22px; border-top: 1px solid var(--stone); }
+.price__list li { display: flex; justify-content: space-between; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--stone); font-size: 15px; }
+.price__list span { color: var(--sage); }
+.price__list strong { font-weight: 500; }
+.price__note { font-size: 15px; color: var(--sage); }
+.price .btn { margin-top: auto; align-self: flex-start; }
+.price__foot { margin-top: 28px; font-size: 14px; color: var(--sage); max-width: 52em; }
+.price__foot a { color: var(--forest); }
+.price-hint { display: inline-flex; align-items: baseline; gap: 10px; margin-top: 26px; padding: 12px 20px; border-radius: 999px; background: var(--linen); font-size: 15px; color: var(--sage); text-decoration: none; }
+.price-hint strong { font: 400 24px/1 var(--serif); color: var(--forest); }
+.price-hint:hover { background: var(--sand); }
+
+/* Goals */
+.goals { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--stone); border: 1px solid var(--stone); border-radius: 18px; overflow: hidden; }
+.goals li { background: var(--cream); padding: 26px 28px; font: 400 clamp(21px, 1.8vw, 25px)/1.25 var(--serif); }
+
+/* Credentials (about) */
+.creds { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 7vw, 100px); }
+.creds h3 { margin-bottom: 18px; }
+.cred-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--stone); }
+.cred-list li { display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--stone); }
+.cred-list em { font-style: normal; color: var(--clay); font-size: 14px; white-space: nowrap; }
+
+@media (max-width: 960px) {
+  .prices { grid-template-columns: 1fr; }
+  .goals { grid-template-columns: 1fr 1fr; }
+  .creds { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) { .goals { grid-template-columns: 1fr; } }
+.card__price { font: 400 22px/1.2 var(--serif); color: var(--forest) !important; margin-top: 6px !important; }
+.btn-row .link-arrow + .link-arrow { margin-left: 18px; }
