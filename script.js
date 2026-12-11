@@ -31,93 +31,75 @@
   }
 
 
-  // Ambient sound: on by default, generated live (soft drone + occasional singing bowl).
-  // Fades out whenever the tab is hidden or the window is minimised; remembers the visitor's choice.
+  // Ambient sound: on by default. A calm 60-second loop (tanpura-like drone + singing bowls),
+  // played as ordinary media so it works on iPhone too. Browsers only allow sound after the
+  // visitor's first tap/click/key, so it starts then; it pauses when the tab is hidden.
   (function () {
     var btn = document.getElementById("soundToggle");
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!btn || !AC) { if (btn) btn.hidden = true; return; }
+    if (!btn || !window.Audio) { if (btn) btn.hidden = true; return; }
     var label = btn.querySelector(".sound__label");
-    // v2: earlier test choices are forgotten once, so everyone starts with sound on.
-    var KEY = "fws-sound-v2", ctx, master, bowlTimer, on = false, wanted = false;
-    // On by default; a visitor's "off" choice is remembered.
-    wanted = true;
+    var KEY = "fws-sound-v2", wanted = true, live = false, fadeTimer;
     try { wanted = localStorage.getItem(KEY) !== "off"; } catch (e) {}
+    var audio = new Audio();
+    audio.src = "assets/ambient.wav";
+    audio.loop = true;
+    audio.preload = "none";
+    audio.setAttribute("playsinline", "");
+    var TARGET = .8;   // desktop volume (iPhones ignore volume; the file itself is recorded softly)
 
-    function build() {
-      // iPhone/iPad: play like music (as YouTube does) rather than as a muted-by-silent-switch effect.
-      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
-      ctx = new AC();
-      master = ctx.createGain(); master.gain.value = 0;
-      var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 900;
-      master.connect(lp); lp.connect(ctx.destination);
-      // Tanpura-like drone: Sa and Pa with slow shimmer
-      [[110, .05], [165, .03], [220, .022], [110.6, .03]].forEach(function (p) {
-        var o = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
-        o.type = "sine"; o.frequency.value = p[0]; g.gain.value = p[1];
-        lfo.frequency.value = .05 + Math.random() * .08; lg.gain.value = p[1] * .6;
-        lfo.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(master); o.start(); lfo.start();
-      });
+    function fadeTo(to, secs, done) {
+      clearInterval(fadeTimer);
+      var from = audio.volume, steps = Math.max(1, Math.round(secs * 20)), i = 0;
+      fadeTimer = setInterval(function () {
+        i++; try { audio.volume = Math.max(0, Math.min(1, from + (to - from) * i / steps)); } catch (e) {}
+        if (i >= steps) { clearInterval(fadeTimer); if (done) done(); }
+      }, 50);
     }
-    function bowl() {
-      if (!on) return;
-      var t = ctx.currentTime, base = [261.6, 293.7, 329.6, 392][Math.floor(Math.random() * 4)];
-      [[1, .09, 9], [2.71, .035, 6], [5.4, .012, 3.5]].forEach(function (p) {
-        var o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = "sine"; o.frequency.value = base * p[0];
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(p[1], t + .02);
-        g.gain.exponentialRampToValueAtTime(.0001, t + p[2]);
-        o.connect(g); g.connect(master); o.start(t); o.stop(t + p[2] + .1);
-      });
-      bowlTimer = setTimeout(bowl, 14000 + Math.random() * 12000);
-    }
-    function fade(to, secs) {
-      var t = ctx.currentTime; master.gain.cancelScheduledValues(t);
-      master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(to, t + secs);
-    }
-    function playing() { return on && ctx && ctx.state === "running"; }
     function start() {
-      if (!ctx) build();
-      var p = ctx.resume();
-      on = true; fade(.55, 3); clearTimeout(bowlTimer); bowlTimer = setTimeout(bowl, 2500);
-      if (p && p.then) p.then(render, render); else render();
+      try { audio.volume = live ? audio.volume : 0; } catch (e) {}
+      var p;
+      try { p = audio.play(); } catch (e) { p = null; }
+      if (p && p.then) {
+        p.then(function () { live = true; fadeTo(TARGET, 2.5); render(); detach(); },
+               function () { live = false; render(); attach(); });
+      } else if (!audio.paused) { live = true; fadeTo(TARGET, 2.5); detach(); }
+      render();
     }
     function stop(secs) {
-      on = false; clearTimeout(bowlTimer);
-      if (!ctx) return;
-      fade(0, secs); setTimeout(function () { if (!on) ctx.suspend(); }, secs * 1000 + 100);
+      live = false;
+      fadeTo(0, secs || .01, function () { audio.pause(); });
+      render();
     }
     function render() {
-      var waiting = wanted && !playing() && !document.hidden;
+      var waiting = wanted && !live && !document.hidden;
       btn.setAttribute("aria-pressed", wanted);
       btn.classList.toggle("sound--waiting", waiting);
       label.textContent = waiting ? "Tap for sound" : wanted ? "Sound on" : "Sound off";
       btn.title = waiting ? "Play calm ambient sound" : wanted ? "Turn off ambient sound" : "Play calm ambient sound";
     }
     btn.addEventListener("click", function () {
-      // If sound is meant to be on but the browser hasn't let it start yet, this tap starts it.
-      if (wanted && !playing()) { start(); return; }
+      if (wanted && !live) { start(); return; }   // on, but not started yet: this tap starts it
       wanted = !wanted; try { localStorage.setItem(KEY, wanted ? "on" : "off"); } catch (e) {}
-      render(); wanted ? start() : stop(1.2);
-    });
-    // Pause when the visitor switches tab, minimises or leaves; resume gently when they return.
-    document.addEventListener("visibilitychange", function () {
-      if (document.hidden) stop(.6); else if (wanted && ctx) start();
+      wanted ? start() : stop(1);
       render();
     });
-    window.addEventListener("pagehide", function () { stop(.2); });
-    // Browsers only allow audio after the visitor's first tap, click or key press on the page.
-    // Start then (unless that first tap is on the sound button itself, which toggles instead).
-    // Keep listening until the audio is actually running (a touch "pointerdown" alone is not
-    // enough for mobile browsers; the following "touchend" or "click" is).
-    var EVENTS = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
-    function resume(e) {
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) { if (live) { stop(.4); live = false; } }
+      else if (wanted && audio.currentTime > 0) start();
+      render();
+    });
+    window.addEventListener("pagehide", function () { audio.pause(); });
+
+    // First tap, click or key press anywhere on the page starts the sound. Keep listening until
+    // it is really playing (some phones refuse on the first touch event but accept the next).
+    var EVENTS = ["touchend", "click", "pointerup", "keydown"];
+    function kick(e) {
       if (e && e.target && e.target.closest && e.target.closest("#soundToggle")) return;
-      if (!wanted || document.hidden) return;
-      if (!playing()) start();
-      if (ctx && ctx.state === "running") EVENTS.forEach(function (ev) { document.removeEventListener(ev, resume, true); });
+      if (wanted && !live && !document.hidden) start();
     }
-    EVENTS.forEach(function (ev) { document.addEventListener(ev, resume, true); });
+    function detach() { EVENTS.forEach(function (ev) { document.removeEventListener(ev, kick, true); }); }
+    function attach() { EVENTS.forEach(function (ev) { document.addEventListener(ev, kick, true); }); }
+    attach();
     render();
   })();
 
