@@ -11,6 +11,13 @@ Each page file starts with metadata comments:
 
 Images: write {{img:NAME|alt text|optional-class}} and it becomes a responsive <img>
 using assets/img/NAME-sm.webp and assets/img/NAME-lg.webp.
+
+Two designs share the same content:
+    Design A  src/layout.html + styles.css              (original)
+    Design B  src/design-b/layout.html + styles-b.css   ("a day under the Mumbai sky")
+A page in src/design-b/pages/ replaces the shared page of the same name for design B.
+LIVE_DESIGN below picks which one is the real website. The other is built into preview/,
+hidden from search engines. To switch: change the letter, run this script, commit and push.
 """
 import hashlib
 import json
@@ -21,6 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 SRC = ROOT / "src"
 SITE = "https://flowwithshubhangi.com"
+LIVE_DESIGN = "a"   # "a" or "b"
 NAV_KEYS = ["about", "classes", "online", "fees", "schedule", "journal", "faq", "breathe", "contact"]
 
 # WhatsApp: country code + number, digits only (e.g. "919876543210"). Leave "" to hide the buttons.
@@ -92,42 +100,62 @@ def img(match):
             f'sizes="(max-width: 800px) 100vw, 50vw" alt="{alt}" loading="lazy" decoding="async">')
 
 
-layout = (SRC / "layout.html").read_text(encoding="utf-8")
-pages = sorted((SRC / "pages").glob("*.html"))
+def for_preview(html, design):
+    """The design that isn't live sits one folder down: point shared files back up, add a comparison bar."""
+    html = re.sub(r'((?:href|src)=")((?:assets|portal)/|(?:styles|script|manifest)[\w.-]*\.(?:css|js|webmanifest))', r"\1../\2", html)
+    html = re.sub(r'(srcset="[^"]*")', lambda m: m.group(1).replace("assets/", "../assets/"), html)
+    bar = (f'<div style="background:#111;color:#fff;font:15px/1.4 system-ui,sans-serif;text-align:center;padding:9px 14px">'
+           f'Preview of design {design.upper()} &nbsp;&middot;&nbsp; <a href="/" style="color:#fff">See the current website</a></div>')
+    return re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + "\n  " + bar, html, count=1)
+
+
+DESIGNS = {"a": SRC, "b": SRC / "design-b"}
 sitemap = []
 
-for page in pages:
-    raw = page.read_text(encoding="utf-8")
-    meta = dict(re.findall(r"<!--\s*(\w+):\s*(.*?)\s*-->", raw[:1500]))
-    body = re.sub(r"\A(\s*<!--.*?-->\s*)+", "", raw, flags=re.S)
-    name = page.stem
-    url_path = "/" if name == "index" else f"/{name}"
+for design, folder in DESIGNS.items():
+    preview = design != LIVE_DESIGN
+    out = ROOT / "preview" if preview else ROOT
+    out.mkdir(exist_ok=True)
+    layout = (folder / "layout.html").read_text(encoding="utf-8")
+    pages = {p.stem: p for p in (SRC / "pages").glob("*.html")}
+    pages.update({p.stem: p for p in (folder / "pages").glob("*.html")})
+    if preview:
+        pages.pop("404", None)
 
-    html = layout
-    for key in NAV_KEYS:
-        html = html.replace(f"{{{{active_{key}}}}}", ' aria-current="page"' if meta.get("nav") == key else "")
-    html = (html.replace("{{title}}", meta.get("title", "flowwithshubhangi"))
-                .replace("{{description}}", meta.get("description", ""))
-                .replace("{{canonical}}", SITE + url_path)
-                .replace("{{base}}", '\n  <base href="/">' if name == "404" else "")
-                .replace("{{body_class}}", meta.get("bodyclass", ""))
-                .replace("{{robots}}", '\n  <meta name="robots" content="noindex, nofollow">' if meta.get("noindex") else "")
-                .replace("{{scripts}}", "".join(f'\n  <script src="{x.strip()}" defer></script>' for x in meta.get("scripts", "").split(",") if x.strip()))
-                .replace("{{head}}", meta.get("head", "") + (business_jsonld() if name == "index" else ""))
-                .replace("{{content}}", body.strip()))
-    wa_url = f"https://wa.me/{WHATSAPP}?text={WA_TEXT}"
-    html = (html.replace("{{wa_float}}", f'<a class="wa-float" href="{wa_url}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">{WA_ICON}<span>WhatsApp</span></a>' if WHATSAPP else "")
-                .replace("{{wa_footer}}", f'<a href="{wa_url}" target="_blank" rel="noopener">WhatsApp</a>' if WHATSAPP else "")
-                .replace("{{wa_contact}}", f'<div><p class="footer__label">Call / WhatsApp</p><a href="tel:+{WHATSAPP}">{PHONE_DISPLAY}</a><br><a class="link-arrow" style="font:400 15px/1.4 var(--sans);margin-top:10px" href="{wa_url}" target="_blank" rel="noopener">Message me on WhatsApp</a></div>' if WHATSAPP else ""))
-    html = (html.replace("{{insta_footer}}", f'<a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>' if INSTAGRAM else "")
-                .replace("{{analytics}}", f"\n  <script defer src=\"https://static.cloudflareinsights.com/beacon.min.js\" data-cf-beacon='{{\"token\": \"{CF_ANALYTICS_TOKEN}\"}}'></script>" if CF_ANALYTICS_TOKEN else "")
-                .replace("{{reviews}}", REVIEWS_HTML if GOOGLE_REVIEW_URL else ""))
-    html = re.sub(r"\{\{img:(.*?)\}\}", img, html)
-    html = versioned(html)
-    (ROOT / f"{name}.html").write_text(html, encoding="utf-8", newline="\n")
-    if name != "404" and not meta.get("noindex"):
-        sitemap.append(SITE + url_path)
-    print("built", f"{name}.html")
+    for page in (pages[k] for k in sorted(pages)):
+        raw = page.read_text(encoding="utf-8")
+        meta = dict(re.findall(r"<!--\s*(\w+):\s*(.*?)\s*-->", raw[:1500]))
+        body = re.sub(r"\A(\s*<!--.*?-->\s*)+", "", raw, flags=re.S)
+        name = page.stem
+        url_path = "/" if name == "index" else f"/{name}"
+
+        html = layout
+        for key in NAV_KEYS:
+            html = html.replace(f"{{{{active_{key}}}}}", ' aria-current="page"' if meta.get("nav") == key else "")
+        html = (html.replace("{{title}}", meta.get("title", "flowwithshubhangi"))
+                    .replace("{{description}}", meta.get("description", ""))
+                    .replace("{{canonical}}", SITE + url_path)
+                    .replace("{{base}}", '\n  <base href="/">' if name == "404" else "")
+                    .replace("{{body_class}}", " ".join(x for x in [meta.get("bodyclass", ""), f"p-{name}"] if x))
+                    .replace("{{robots}}", '\n  <meta name="robots" content="noindex, nofollow">' if preview or meta.get("noindex") else "")
+                    .replace("{{scripts}}", "".join(f'\n  <script src="{x.strip()}" defer></script>' for x in meta.get("scripts", "").split(",") if x.strip()))
+                    .replace("{{head}}", meta.get("head", "") + (business_jsonld() if name == "index" else ""))
+                    .replace("{{content}}", body.strip()))
+        wa_url = f"https://wa.me/{WHATSAPP}?text={WA_TEXT}"
+        html = (html.replace("{{wa_float}}", f'<a class="wa-float" href="{wa_url}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">{WA_ICON}<span>WhatsApp</span></a>' if WHATSAPP else "")
+                    .replace("{{wa_footer}}", f'<a href="{wa_url}" target="_blank" rel="noopener">WhatsApp</a>' if WHATSAPP else "")
+                    .replace("{{wa_contact}}", f'<div><p class="footer__label">Call / WhatsApp</p><a href="tel:+{WHATSAPP}">{PHONE_DISPLAY}</a><br><a class="link-arrow" style="font:400 15px/1.4 var(--sans);margin-top:10px" href="{wa_url}" target="_blank" rel="noopener">Message me on WhatsApp</a></div>' if WHATSAPP else ""))
+        html = (html.replace("{{insta_footer}}", f'<a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>' if INSTAGRAM else "")
+                    .replace("{{analytics}}", f"\n  <script defer src=\"https://static.cloudflareinsights.com/beacon.min.js\" data-cf-beacon='{{\"token\": \"{CF_ANALYTICS_TOKEN}\"}}'></script>" if CF_ANALYTICS_TOKEN else "")
+                    .replace("{{reviews}}", REVIEWS_HTML if GOOGLE_REVIEW_URL else ""))
+        html = re.sub(r"\{\{img:(.*?)\}\}", img, html)
+        html = versioned(html)
+        if preview:
+            html = for_preview(html, design)
+        (out / f"{name}.html").write_text(html, encoding="utf-8", newline="\n")
+        if not preview and name != "404" and not meta.get("noindex"):
+            sitemap.append(SITE + url_path)
+        print("built", (out / f"{name}.html").relative_to(ROOT).as_posix())
 
 today = date.today().isoformat()
 urls = "\n".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>" for u in sitemap)
