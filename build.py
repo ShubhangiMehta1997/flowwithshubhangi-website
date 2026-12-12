@@ -14,8 +14,9 @@ using assets/img/NAME-sm.webp and assets/img/NAME-lg.webp.
 
 Two designs share the same content:
     Design A  src/layout.html + styles.css              (original)
-    Design B  src/design-b/layout.html + styles-b.css   ("a day under the Mumbai sky")
+    Design B  src/design-b/layout.html + styles-b.css   ("window light")
 A page in src/design-b/pages/ replaces the shared page of the same name for design B.
+Design B uses its own muted versions of the photos, in assets/b/ (same file names).
 LIVE_DESIGN below picks which one is the real website. The other is built into preview/,
 hidden from search engines. To switch: change the letter, run this script, commit and push.
 """
@@ -149,6 +150,8 @@ for design, folder in DESIGNS.items():
                     .replace("{{analytics}}", f"\n  <script defer src=\"https://static.cloudflareinsights.com/beacon.min.js\" data-cf-beacon='{{\"token\": \"{CF_ANALYTICS_TOKEN}\"}}'></script>" if CF_ANALYTICS_TOKEN else "")
                     .replace("{{reviews}}", REVIEWS_HTML if GOOGLE_REVIEW_URL else ""))
         html = re.sub(r"\{\{img:(.*?)\}\}", img, html)
+        if design == "b":
+            html = html.replace("assets/img/", "assets/b/")
         html = versioned(html)
         if preview:
             html = for_preview(html, design)
