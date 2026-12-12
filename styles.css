@@ -213,7 +213,8 @@ h1 em, h2 em { font-style: italic; color: var(--clay); }
 .field textarea { min-height: 140px; resize: vertical; }
 fieldset.field { border: 0; margin: 0; padding: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }
-.chip input { position: absolute; opacity: 0; pointer-events: none; }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; pointer-events: none; width: 1px !important; height: 1px; padding: 0 !important; left: 20px; bottom: 4px; }
 .chip span { display: inline-block; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--stone); background: var(--cream); font-size: 14px; cursor: pointer; transition: all .25s var(--ease); }
 .chip input:checked + span { background: var(--forest); border-color: var(--forest); color: var(--cream); }
 .chip input:focus-visible + span { outline: 2px solid var(--clay); outline-offset: 2px; }
@@ -351,9 +352,6 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
 .chips-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 12px; }
 .chips-list li { padding: 13px 22px; border-radius: 999px; background: var(--cream); border: 1px solid var(--stone); font: 400 clamp(19px, 1.6vw, 22px)/1 var(--serif); }
 .chips-list li:nth-child(2), .chips-list li:nth-child(3), .chips-list li:nth-child(4) { background: var(--forest); border-color: var(--forest); color: var(--cream); }
-.age-badge { display: inline-flex; align-items: center; gap: 16px; margin-top: 18px; }
-.age-badge strong { font: italic 400 56px/1 var(--serif); color: var(--clay); }
-.age-badge span { font-size: 14px; letter-spacing: .06em; color: var(--sage); max-width: 9em; line-height: 1.4; }
 
 /* Nav: more links on mid-width screens */
 @media (min-width: 981px) and (max-width: 1240px) { .nav__links { gap: 22px; } .nav__links a:not(.btn) { font-size: 14px; } }
@@ -394,3 +392,69 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
 .is-loading #main { opacity: .55; }
 /* Fixed width so the label change ("Tap for sound" to "Sound on") never shifts the menu mid-click */
 @media (min-width: 521px) { .sound { min-width: 136px; justify-content: center; } }
+
+/* Home: how would you like to feel? */
+.feel { border: 0; margin: 40px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.feel legend { font: italic 400 24px/1.2 var(--serif); padding: 0; margin-bottom: 14px; }
+.feel .chip span { padding: 11px 20px; font-size: 15px; background: transparent; }
+.feel .chip span:hover { border-color: var(--clay); }
+.feel .chip input:checked + span { background: var(--clay-dark); border-color: var(--clay-dark); }
+.home .hero__note { margin-top: 32px; }
+#feelText { min-height: 5.1em; margin-bottom: 0; }
+#feelWord.is-new { animation: feelWord .8s var(--ease); }
+@keyframes feelWord { from { opacity: 0; } }
+.arch--feel { display: grid; }
+.arch--feel img { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .9s var(--ease), visibility .9s; }
+.arch--feel img.is-on { opacity: 1; visibility: visible; }
+
+/* Home: ages 3 to 90 */
+.age { --p: .36; }
+.age .container { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 4vw, 52px) clamp(40px, 8vw, 120px); align-items: center; }
+.age__say .lead { margin: 0; }
+.age__card { display: grid; grid-template-columns: auto 1fr; gap: clamp(20px, 3vw, 40px); align-items: center; }
+.age__num { font: italic 400 clamp(96px, 12vw, 168px)/.9 var(--serif); color: var(--clay); min-width: 1.05em; font-variant-numeric: lining-nums tabular-nums; }
+.age__card h3 { margin-bottom: 8px; }
+.age__card p { margin: 0; min-height: 5.1em; max-width: 20em; color: var(--sage); }
+.age__slide { grid-column: 1 / -1; }
+.age__slide div { display: flex; justify-content: space-between; font: 400 22px/1 var(--serif); color: var(--sage); }
+.age input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 48px; margin: 0; background: none; cursor: grab; touch-action: pan-y; }
+.age input:active { cursor: grabbing; }
+.age input::-webkit-slider-runnable-track { height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--clay) calc(var(--p) * 100%), var(--stone) 0); }
+.age input::-moz-range-track { height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--clay) calc(var(--p) * 100%), var(--stone) 0); }
+.age input::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; margin-top: -15.5px; border-radius: 50%; border: 8px solid var(--cream); background: var(--clay); box-shadow: 0 4px 16px rgba(38, 51, 44, .25); }
+.age input::-moz-range-thumb { box-sizing: border-box; width: 34px; height: 34px; border-radius: 50%; border: 8px solid var(--cream); background: var(--clay); box-shadow: 0 4px 16px rgba(38, 51, 44, .25); }
+
+/* Home: three breaths */
+.breath { overflow: hidden; }
+.breath .lead { min-height: 3.4em; margin-bottom: .6em; }
+.breath__orb { position: relative; justify-self: center; width: min(400px, 78vw); aspect-ratio: 1; border: 0; padding: 0; border-radius: 50%; background: none; color: var(--cream); cursor: pointer; font: 400 27px/1.2 var(--serif); display: grid; place-items: center; }
+.breath__orb i { position: absolute; inset: 0; border-radius: 50%; background: var(--linen); transform: scale(.72); transition: transform 5s cubic-bezier(.45, .05, .55, .95); }
+.breath__orb i:nth-child(2) { background: var(--sand); transform: scale(.62); }
+.breath__orb i:nth-child(3) { background: radial-gradient(circle at 35% 30%, #B5735B, var(--clay-dark) 70%); box-shadow: 0 20px 60px rgba(167, 102, 79, .28); transform: scale(.5); }
+.breath__orb span { position: relative; }
+.breath__orb:not(.is-running) i { transition-duration: 1.2s; }
+.breath__orb:not(.is-running):hover i:nth-child(1) { transform: scale(.8); }
+.breath__orb.is-in i { transform: scale(1); }
+.breath__orb.is-in i:nth-child(2) { transform: scale(.87); }
+.breath__orb.is-in i:nth-child(3) { transform: scale(.72); }
+
+@media (max-width: 800px) {
+  .age .container { grid-template-columns: minmax(0, 1fr); }
+  .age__card p { min-height: 8.5em; }
+  #feelText { min-height: 6.8em; }
+  .breath__orb { width: min(330px, 82vw); font-size: 23px; }
+  .breath__orb i { transform: scale(.8); }
+  .breath__orb i:nth-child(2) { transform: scale(.7); }
+  .breath__orb i:nth-child(3) { transform: scale(.58); }
+}
+@media (max-width: 520px) { .feel { gap: 8px; } .feel .chip span { padding: 10px 14px; } }
+.breath h2 em, .age h2 em { white-space: nowrap; }
+@media (min-width: 1100px) { #feelText { min-height: 3.4em; } }
+
+/* Phones: room for the "Tap for sound" label beside the name */
+@media (max-width: 520px) {
+  .sound--waiting .sound__bars { display: none; }
+  .sound__label { white-space: nowrap; }
+}
+@media (max-width: 410px) { .brand { font-size: 23px; } .sound--waiting { font-size: 12px; } }
+@media (max-width: 375px) { .brand { font-size: 21px; } .sound--waiting { padding: 10px 8px; } .feel { gap: 6px; } .feel .chip span { padding: 10px 11px; font-size: 14px; } }

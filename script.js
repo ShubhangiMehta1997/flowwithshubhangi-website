@@ -41,7 +41,7 @@
     var KEY = "fws-sound-v2", wanted = true, live = false, fadeTimer;
     try { wanted = localStorage.getItem(KEY) !== "off"; } catch (e) {}
     var audio = new Audio();
-    audio.src = "/assets/ambient.wav";
+    audio.src = "assets/ambient.wav";
     audio.loop = true;
     audio.preload = "none";
     audio.setAttribute("playsinline", "");
@@ -115,8 +115,6 @@
     var opt = form.querySelector('input[name="interest"][data-key="' + interest + '"]');
     if (opt) opt.checked = true;
   }
-  var focus = new URLSearchParams(location.search).get("focus"), msg = document.getElementById("f-msg");
-  if (focus && msg && !msg.value) msg.value = "I'd like help with: " + focus.slice(0, 300) + ".\n\n";
 
   var status = document.getElementById("formStatus");
   form.addEventListener("submit", function (ev) {
@@ -152,8 +150,6 @@
     if (!a || !a.href || (a.target && a.target !== "_self") || a.hasAttribute("download")) return null;
     var url = new URL(a.href, location.href);
     if (url.origin !== location.origin) return null;
-    var dir = function (p) { return p.slice(0, p.lastIndexOf("/") + 1); };
-    if (dir(url.pathname) !== dir(location.pathname)) return null;   // live site <-> preview design: load normally
     if (OWN_SCRIPTS.test(url.pathname) || OWN_SCRIPTS.test(location.pathname)) return null;
     var last = url.pathname.split("/").pop();
     if (last.indexOf(".") !== -1 && !/\.html$/.test(last)) return null;   // files such as images or the sitemap

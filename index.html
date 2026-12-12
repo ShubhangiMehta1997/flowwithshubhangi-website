@@ -21,12 +21,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=fe3f62b1">
+  <link rel="stylesheet" href="styles.css?v=de7fa09a">
   <link rel="manifest" href="manifest.webmanifest">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SportsActivityLocation", "additionalType": "https://schema.org/HealthAndBeautyBusiness", "name": "flowwithshubhangi", "alternateName": "Yoga with Shubhangi", "url": "https://flowwithshubhangi.com/", "image": "https://flowwithshubhangi.com/assets/og-image.jpg", "logo": "https://flowwithshubhangi.com/assets/icon-512.png", "telephone": "+919930133366", "email": "hello@flowwithshubhangi.com", "address": {"@type": "PostalAddress", "addressLocality": "Mumbai", "addressRegion": "Maharashtra", "addressCountry": "IN"}, "areaServed": [{"@type": "City", "name": "Mumbai"}, {"@type": "Country", "name": "India"}], "founder": {"@type": "Person", "name": "Shubhangi", "jobTitle": "Yoga teacher"}, "knowsAbout": ["Ashtanga yoga", "Prenatal yoga", "Postpartum yoga", "Pain management", "Kids yoga", "Senior yoga", "Weight management", "Meditation", "Pranayama", "Alignment"], "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Small group yoga classes", "description": "Small group classes in Mumbai"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Live online yoga classes", "description": "One-to-one live online classes, worldwide"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Private home yoga sessions", "description": "One-to-one sessions at your home in Mumbai"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Prenatal and postpartum yoga", "description": "Yoga before and after birth"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Workplace yoga", "description": "Yoga sessions for teams"}}], "sameAs": ["https://www.instagram.com/flowwithshubhangi/"]}</script>
   <script>document.documentElement.classList.add("js")</script>
 </head>
-<body class="home p-index">
+<body class="home">
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="nav" id="nav">
@@ -56,16 +56,26 @@
   <div class="container hero__grid">
     <div>
       <p class="eyebrow reveal">Yoga with Shubhangi &middot; Mumbai + Online</p>
-      <h1 class="reveal" data-delay="1">Make room to feel like <em>yourself</em> again.</h1>
-      <p class="lead reveal" data-delay="2">Personal, grounded yoga for beginners, women and working professionals seeking more ease in their bodies and days.</p>
+      <h1 class="reveal" data-delay="1">Make room to feel <span id="feelWord" aria-live="polite">like <em>yourself</em></span> again.</h1>
+      <p class="lead reveal" id="feelText" data-delay="2">Personal, grounded yoga for beginners, women and working professionals seeking more ease in their bodies and days.</p>
       <div class="btn-row reveal" data-delay="2">
         <a class="btn" href="contact.html">Book a Session</a>
-        <a class="btn btn--ghost" href="#rhythm">Explore classes</a>
+        <a class="btn btn--ghost" id="feelLink" href="#rhythm">Explore classes</a>
       </div>
+      <fieldset class="feel reveal" id="feel" data-delay="2">
+        <legend>How would you like to feel?</legend>
+        <label class="chip"><input type="radio" name="feel" value="yourself" checked><span>Myself</span></label>
+        <label class="chip"><input type="radio" name="feel" value="calmer"><span>Calmer</span></label>
+        <label class="chip"><input type="radio" name="feel" value="stronger"><span>Stronger</span></label>
+        <label class="chip"><input type="radio" name="feel" value="lighter"><span>Lighter</span></label>
+      </fieldset>
       <p class="hero__note reveal" data-delay="2">Mumbai &middot; Online worldwide</p>
     </div>
-    <div class="arch reveal" data-delay="1">
-      <img src="assets/img/practice-mat-lg.webp" srcset="assets/img/practice-mat-sm.webp 720w, assets/img/practice-mat-lg.webp 1086w" sizes="(max-width: 800px) 100vw, 45vw" alt="Shubhangi practising on her mat in warm window light" fetchpriority="high">
+    <div class="arch arch--feel reveal" id="feelPhotos" data-delay="1">
+      <img class="is-on" data-for="yourself" src="assets/img/practice-mat-lg.webp" srcset="assets/img/practice-mat-sm.webp 720w, assets/img/practice-mat-lg.webp 1086w" sizes="(max-width: 800px) 100vw, 45vw" alt="Shubhangi practising on her mat in warm window light" fetchpriority="high">
+      <img data-for="calmer" src="assets/img/shubhangi-portrait-lg.webp" srcset="assets/img/shubhangi-portrait-sm.webp 720w, assets/img/shubhangi-portrait-lg.webp 960w" sizes="(max-width: 800px) 100vw, 45vw" alt="Shubhangi smiling with a cup of tea on a Mumbai balcony" loading="lazy" decoding="async">
+      <img data-for="stronger" src="assets/img/crow-pose-lg.webp" srcset="assets/img/crow-pose-sm.webp 720w, assets/img/crow-pose-lg.webp 1085w" sizes="(max-width: 800px) 100vw, 45vw" alt="Shubhangi balancing in crow pose" loading="lazy" decoding="async">
+      <img data-for="lighter" src="assets/img/studio-stretch-lg.webp" srcset="assets/img/studio-stretch-sm.webp 720w, assets/img/studio-stretch-lg.webp 1200w" sizes="(max-width: 800px) 100vw, 45vw" alt="Shubhangi in a deep floor stretch, smiling" loading="lazy" decoding="async">
     </div>
   </div>
 </section>
@@ -122,6 +132,24 @@
   </div>
 </section>
 
+<section class="section section--linen age" id="age">
+  <div class="container reveal">
+    <div class="age__say">
+      <p class="eyebrow">Ages 3 to 90</p>
+      <h2>It&rsquo;s never too early, <em>or too late.</em></h2>
+      <p class="lead">Slide to an age and see what we might do together.</p>
+    </div>
+    <div class="age__card">
+      <output class="age__num" id="ageNum" for="ageRange">34</output>
+      <div aria-live="polite"><h3 id="ageName">Full, busy days</h3><p id="ageText">A practice that fits around work, with care for pregnancy and the months after birth.</p></div>
+    </div>
+    <div class="age__slide">
+      <input type="range" id="ageRange" min="3" max="90" value="34" aria-label="Age">
+      <div aria-hidden="true"><span>3</span><span>90</span></div>
+    </div>
+  </div>
+</section>
+
 <section class="section section--sand">
   <div class="container">
     <div class="split specialities reveal">
@@ -129,7 +157,6 @@
         <p class="eyebrow">Specialities</p>
         <h2>Yoga for every body, at <em>every stage.</em></h2>
         <p class="lead">From little ones of 3 to elders of 90, through pregnancy, after birth and on the way back from pain or injury, each practice is shaped around the person on the mat.</p>
-        <p class="age-badge"><strong>3&ndash;90</strong><span>years &middot; yoga for all ages</span></p>
       </div>
       <ul class="chips-list">
         <li>Ashtanga yoga</li>
@@ -163,6 +190,18 @@
       <li>Breath awareness</li>
       <li>Overall fitness</li>
     </ul>
+  </div>
+</section>
+
+<section class="section breath" id="breath">
+  <div class="container split reveal">
+    <button class="breath__orb" id="breathOrb" type="button"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span id="breathWord">Tap to breathe</span></button>
+    <div>
+      <p class="eyebrow">A small pause</p>
+      <h2>Take three breaths <em>with me.</em></h2>
+      <p class="lead" id="breathNote" aria-live="polite">Thirty seconds, right here. Tap the circle and let it lead.</p>
+      <a class="link-arrow" href="breathe.html">Longer guided breathing</a>
+    </div>
   </div>
 </section>
 
@@ -210,6 +249,68 @@
     <div class="btn-row"><a class="btn btn--light" href="contact.html">Book a Session</a></div>
   </div>
 </section>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+
+  // How would you like to feel?
+  var FEEL = {
+    yourself: { word: "like <em>yourself</em>", text: $("feelText").textContent, link: "Explore classes", href: "#rhythm" },
+    calmer: { word: "<em>calmer</em>", text: "Slow breath and quiet, steady movement, so your mind has somewhere soft to land.", link: "Take three breaths", href: "#breath" },
+    stronger: { word: "<em>stronger</em>", text: "An Ashtanga-based practice that builds strength a little at a time, with options at every step.", link: "See group classes", href: "yoga-classes.html" },
+    lighter: { word: "<em>lighter</em>", text: "Unhurried stretches for tired hips, shoulders and backs, shaped around your body.", link: "See private sessions", href: "private-sessions.html" }
+  };
+  function feel(key) {
+    var f = FEEL[key], w = $("feelWord");
+    w.innerHTML = f.word; w.classList.remove("is-new"); void w.offsetWidth; w.classList.add("is-new");
+    $("feelText").textContent = f.text; $("feelLink").textContent = f.link; $("feelLink").setAttribute("href", f.href);
+    $("feelPhotos").querySelectorAll("img").forEach(function (i) { i.classList.toggle("is-on", i.dataset.for === key); });
+  }
+  $("feel").addEventListener("change", function (e) { feel(e.target.value); });
+  // Browsers can restore an earlier choice when someone comes back to the page
+  var picked = $("feel").querySelector("input:checked");
+  if (picked && picked.value !== "yourself") feel(picked.value);
+
+  // Ages 3 to 90
+  var AGES = [
+    [12, "Little ones", "Playful shapes, animal poses and a small moment of stillness."],
+    [19, "Growing up", "Strength, good posture and a quiet place between school and screens."],
+    [39, "Full, busy days", "A practice that fits around work, with care for pregnancy and the months after birth."],
+    [59, "Steady strength", "Strength and mobility, and some kindness for backs, necks and shoulders."],
+    [74, "Easy joints", "Balance, gentle strength and an easier breath."],
+    [90, "Wise bodies", "Soft, supported movement, with a chair close by whenever it helps."]
+  ];
+  var range = $("ageRange");
+  function age() {
+    var v = +range.value, a = AGES.find(function (x) { return v <= x[0]; });
+    $("ageNum").textContent = v;
+    if ($("ageName").textContent !== a[1]) { $("ageName").textContent = a[1]; $("ageText").textContent = a[2]; }
+    $("age").style.setProperty("--p", ((v - 3) / 87).toFixed(3));
+  }
+  range.addEventListener("input", age); age();
+
+  // Three breaths: five seconds in, five seconds out
+  var orb = $("breathOrb"), timer, running = false;
+  function say(t) { $("breathWord").textContent = t; }
+  function stop(done) {
+    clearTimeout(timer); running = false; orb.classList.remove("is-in", "is-running"); say(done ? "Once more?" : "Tap to breathe");
+    $("breathNote").textContent = done ? "Lovely. Notice how your shoulders feel now." : "Thirty seconds, right here. Tap the circle and let it lead.";
+  }
+  function step(n) {
+    if (n === 6) return stop(true);
+    var inhale = n % 2 === 0;
+    orb.classList.toggle("is-in", inhale); say(inhale ? "Breathe in" : "Breathe out");
+    if (inhale) $("breathNote").textContent = ["The first breath.", "The second. Let your jaw soften.", "And the last one. No hurry."][n / 2];
+    timer = setTimeout(function () { step(n + 1); }, 5000);
+  }
+  orb.addEventListener("click", function () {
+    if (running) return stop(false);
+    running = true; orb.classList.add("is-running"); step(0);
+  });
+  document.addEventListener("fws:leave", function () { clearTimeout(timer); }, { once: true });
+})();
+</script>
   </main>
 
   <footer class="footer">
@@ -249,6 +350,6 @@
   </footer>
 
   <a class="wa-float" href="https://wa.me/919930133366?text=Hi%20Shubhangi%2C%20I%20found%20your%20website%20and%20would%20like%20to%20know%20more%20about%20your%20yoga%20sessions." target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91A9.86 9.86 0 0 0 12.04 2Zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.25-8.23a8.2 8.2 0 0 1 8.23 8.24c0 4.54-3.7 8.23-8.23 8.23Zm4.51-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.15.16-.29.18-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.42h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.22-.16-.47-.28Z"/></svg><span>WhatsApp</span></a>
-  <script src="script.js?v=54defea6" defer></script>
+  <script src="script.js?v=a9d5060c" defer></script>
 </body>
 </html>
