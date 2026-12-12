@@ -115,6 +115,8 @@
     var opt = form.querySelector('input[name="interest"][data-key="' + interest + '"]');
     if (opt) opt.checked = true;
   }
+  var focus = new URLSearchParams(location.search).get("focus"), msg = document.getElementById("f-msg");
+  if (focus && msg && !msg.value) msg.value = "I'd like help with: " + focus.slice(0, 300) + ".\n\n";
 
   var status = document.getElementById("formStatus");
   form.addEventListener("submit", function (ev) {

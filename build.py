@@ -14,9 +14,9 @@ using assets/img/NAME-sm.webp and assets/img/NAME-lg.webp.
 
 Two designs share the same content:
     Design A  src/layout.html + styles.css              (original)
-    Design B  src/design-b/layout.html + styles-b.css   ("window light")
+    Design B  src/design-b/layout.html + styles-b.css   ("morning sun")
 A page in src/design-b/pages/ replaces the shared page of the same name for design B.
-Design B uses its own muted versions of the photos, in assets/b/ (same file names).
+Design B uses its own brighter versions of the photos, in assets/b/ (same file names).
 LIVE_DESIGN below picks which one is the real website. The other is built into preview/,
 hidden from search engines. To switch: change the letter, run this script, commit and push.
 """
