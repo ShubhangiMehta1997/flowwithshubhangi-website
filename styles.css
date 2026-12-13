@@ -458,3 +458,15 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
 }
 @media (max-width: 410px) { .brand { font-size: 23px; } .sound--waiting { font-size: 12px; } }
 @media (max-width: 375px) { .brand { font-size: 21px; } .sound--waiting { padding: 10px 8px; } .feel { gap: 6px; } .feel .chip span { padding: 10px 11px; font-size: 14px; } }
+
+/* Photos on the "ways to practise" cards, and on pages that open with an intro */
+.card--photo { overflow: hidden; }
+.card__img { width: calc(100% + 68px); max-width: none; margin: -40px -34px 14px; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 20%; transition: transform .8s var(--ease); }
+.card--photo:hover .card__img { transform: scale(1.03); }
+.card--photo h3 { margin-top: 10px; }
+.intro { margin-bottom: clamp(56px, 8vw, 100px); }
+.intro .arch { width: 100%; max-width: 400px; justify-self: end; }
+.contact-photo { margin-top: 52px; max-width: 400px; }
+@media (max-width: 800px) { .intro .arch { justify-self: start; max-width: 440px; } .contact-photo { display: none; } }
+@media (max-width: 800px) { .wide-photo img { aspect-ratio: 2 / 1; } }
+@media (min-width: 801px) { .contact-grid .form { position: sticky; top: 108px; } }
