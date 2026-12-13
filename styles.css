@@ -162,7 +162,7 @@ h1 em, h2 em { font-style: italic; color: var(--clay); }
 
 /* Journal */
 .posts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
-.post { display: flex; flex-direction: column; }
+.post { display: flex; flex-direction: column; text-decoration: none; }
 .post__img { overflow: hidden; border-radius: 14px; margin-bottom: 22px; }
 .post__img img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform .8s var(--ease); }
 .post:hover .post__img img { transform: scale(1.03); }
