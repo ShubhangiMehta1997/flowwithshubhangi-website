@@ -16,7 +16,7 @@
   /* ---------------- helpers */
   function toast(t) { var el = document.createElement("div"); el.className = "toast"; el.textContent = t; document.body.appendChild(el); setTimeout(function () { el.remove(); }, 3000); }
   function fail(err) { if (err.status === 401) { location.href = "account.html"; return; } toast(err.message); }
-  function form(el) { var o = {}; $$("[name]", el).forEach(function (i) { o[i.name] = i.type === "checkbox" ? i.checked : i.value; }); return o; }
+  function form(el) { var o = {}; $$("[name]", el).forEach(function (i) { o[i.name] = i.type === "checkbox" ? i.checked : i._phone ? i._phone() : i.value; }); return o; }
   function opt(v, label, sel) { return '<option value="' + esc(v) + '"' + (sel ? " selected" : "") + ">" + esc(label) + "</option>"; }
   function inviteUrl(tok) { return location.origin + "/setup?k=" + tok; }
   function inviteText(name, tok) {
@@ -94,7 +94,7 @@
     box.innerHTML = '<p class="empty">Loading…</p>';
     F.api("GET", "/api/admin/clients").then(function (d) {
       clients = d.clients;
-      box.innerHTML = '<div class="panel__head"><input id="cSearch" placeholder="Search by name or phone" style="flex:1;max-width:360px;padding:12px 14px;border-radius:999px;border:1px solid var(--stone);background:var(--cream);font:300 15px var(--sans)">' +
+      box.innerHTML = '<div class="panel__head"><input id="cSearch" placeholder="Search by name, phone or email" style="flex:1;max-width:360px;padding:12px 14px;border-radius:999px;border:1px solid var(--stone);background:var(--cream);font:300 15px var(--sans)">' +
         '<button class="btn btn--small" type="button" id="cAddBtn">Add client</button></div>' +
         '<form class="panel mini" id="cAdd" hidden style="margin-bottom:18px"><h3>New client</h3><div class="row">' +
         '<label>Full name<input name="name" required></label><label>Phone (WhatsApp)<input name="phone" type="tel" placeholder="98200 12345" required></label><label>Email (optional)<input name="email" type="email"></label></div>' +
@@ -103,8 +103,10 @@
       drawClients("");
       $("#cSearch").addEventListener("input", function (e) { drawClients(e.target.value); });
       $("#cAddBtn").addEventListener("click", function () { $("#cAdd").hidden = !$("#cAdd").hidden; });
+      F.phoneInput($("#cAdd").phone);
       $("#cAdd").addEventListener("submit", function (e) {
         e.preventDefault();
+        var bad = e.target.phone._phoneError(); if (bad) { toast(bad); return; }
         var v = form(e.target);
         F.api("POST", "/api/admin/clients", v).then(function (r) {
           $("#cAddOut").innerHTML = inviteBlock({ name: v.name, phone: v.phone }, r.invite_token) +
@@ -118,10 +120,10 @@
   }
   function drawClients(q) {
     q = q.toLowerCase().trim();
-    var list = clients.filter(function (c) { return !q || c.name.toLowerCase().indexOf(q) >= 0 || c.phone.indexOf(q.replace(/\D/g, "") || "~") >= 0; });
+    var list = clients.filter(function (c) { return !q || c.name.toLowerCase().indexOf(q) >= 0 || (c.email || "").indexOf(q) >= 0 || c.phone.indexOf(q.replace(/\D/g, "") || "~") >= 0; });
     $("#cTable").innerHTML = list.length ? '<table class="table"><thead><tr><th>Client</th><th class="num">Left</th><th class="num">Done</th><th>Last session</th><th>Account</th></tr></thead><tbody>' +
       list.map(function (c) {
-        return '<tr class="click" data-id="' + c.id + '"><td><strong>' + esc(c.name) + '</strong><br><span class="p-small p-muted">+' + esc(c.phone) + "</span></td>" +
+        return '<tr class="click" data-id="' + c.id + '"><td><strong>' + esc(c.name) + '</strong><br><span class="p-small p-muted">' + esc(F.fmtPhone(c.phone)) + (c.email ? "<br>" + esc(c.email) : "") + "</span></td>" +
           '<td class="num"><span class="pill ' + (c.remaining <= 2 ? "pill--warn" : "pill--ok") + '">' + c.remaining + '</span></td><td class="num">' + c.total_sessions + "</td><td>" + (c.last_session ? F.fmtDate(c.last_session) : "—") + "</td>" +
           "<td>" + (!c.active ? '<span class="pill pill--off">Inactive</span>' : c.has_password ? '<span class="pill pill--ok">Signed up</span>' : '<span class="pill">Invite sent</span>') + "</td></tr>";
       }).join("") + "</tbody></table>" : '<p class="empty">' + (clients.length ? "No match." : "No clients yet. Add your first client above.") + "</p>";
@@ -140,7 +142,7 @@
         .sort(function (a, b) { return (a.status === "expired") - (b.status === "expired") || (a.start_date < b.start_date ? -1 : a.start_date > b.start_date ? 1 : a.id - b.id); });
       function pkgName(p) { return p.title + " (" + p.used + "/" + p.total + ")" + (p.status === "active" || p.status === "used" ? "" : " · " + p.status); }
       box.innerHTML = '<button class="back" type="button" id="backList">All clients</button>' +
-        '<div class="dash-head" style="margin-bottom:20px"><div><h2 style="margin:0;font-size:44px">' + esc(u.name) + '</h2><p class="p-muted" style="margin:6px 0 0">+' + esc(u.phone) + (u.email ? " · " + esc(u.email) : "") +
+        '<div class="dash-head" style="margin-bottom:20px"><div><h2 style="margin:0;font-size:44px">' + esc(u.name) + '</h2><p class="p-muted" style="margin:6px 0 0">' + esc(F.fmtPhone(u.phone)) + (u.email ? " · " + esc(u.email) : "") +
         " · client since " + F.fmtDate(u.created_at) + (u.active ? "" : ' · <span class="pill pill--off">Inactive</span>') + "</p></div>" +
         '<div class="dash-actions"><a class="btn btn--small" target="_blank" rel="noopener" href="' + F.waLink(u.phone, "Namaste " + u.name.split(" ")[0] + " 🙏 ") + '">WhatsApp</a>' +
         '<button class="btn btn--small btn--ghost" id="newInvite" type="button">' + (u.has_password ? "Password reset link" : "New invite link") + "</button></div></div>" +
@@ -209,9 +211,13 @@
           d.checkins.slice().reverse().map(function (r) { return "<tr><td>" + F.fmtDate(r.date) + "</td>" + CHECKS.map(function (c) { return '<td class="num">' + (r[c] == null ? "–" : r[c]) + "</td>"; }).join("") + "<td>" + esc(r.note || "") + "</td></tr>"; }).join("") +
           "</tbody></table></div>" : '<p class="empty">No check-ins yet.</p>') + "</div>" +
 
+        // Journal entries the client chose to share
+        '<div class="panel" style="margin-top:18px"><h3>Shared journal</h3><p class="p-small p-muted" style="margin-top:-4px">Only entries ' + esc(u.name.split(" ")[0]) + " chose to share with you. Private entries never appear here.</p>" +
+        ((d.journal || []).length ? '<div class="stack">' + d.journal.map(function (j) { return '<div class="note"><p>' + esc(j.body) + "</p><time>" + F.when(j.created_at) + (j.mood ? " · " + esc(j.mood) : "") + "</time></div>"; }).join("") + "</div>" : '<p class="empty">Nothing shared yet.</p>') + "</div>" +
+
         // Edit details
         '<details class="panel" style="margin-top:18px"><summary style="cursor:pointer">Edit details</summary><form class="mini" id="editForm" style="margin-top:14px"><div class="row">' +
-        '<label>Name<input name="name" value="' + esc(u.name) + '"></label><label>Phone<input name="phone" value="' + esc(u.phone) + '"></label><label>Email<input name="email" value="' + esc(u.email || "") + '"></label></div>' +
+        '<label>Name<input name="name" value="' + esc(u.name) + '"></label><label>Phone<input name="phone"></label><label>Email<input name="email" value="' + esc(u.email || "") + '"></label></div>' +
         '<div class="btn-row" style="margin-top:4px"><button class="btn btn--small" type="submit">Save</button><button class="btn btn--small btn--ghost" type="button" id="toggleActive">' + (u.active ? "Deactivate account" : "Reactivate account") + "</button></div></form></details>";
 
       wireClient(id);
@@ -250,6 +256,7 @@
     submit("#noteForm", "/api/admin/clients/" + id + "/notes", "POST", "Note sent");
     submit("#planForm", "/api/admin/clients/" + id + "/plan", "PUT", "Plan saved");
     submit("#privForm", "/api/admin/clients/" + id, "PATCH", "Saved");
+    F.phoneInput($("#editForm").phone, u.phone);
     submit("#editForm", "/api/admin/clients/" + id, "PATCH", "Details saved");
     $("#toggleActive").addEventListener("click", function () {
       if (u.active && !confirm("Deactivate " + u.name + "? They won't be able to sign in until you reactivate them.")) return;
@@ -266,6 +273,7 @@
     var f = $(sel); if (!f) return;
     f.addEventListener("submit", function (e) {
       e.preventDefault();
+      var bad = f.phone && f.phone._phoneError ? f.phone._phoneError() : ""; if (bad) { toast(bad); return; }
       var btn = f.querySelector("button[type=submit]"); btn.disabled = true;
       F.api(method, path, form(f)).then(function (r) { toast(okMsg); if (after) after(r); openClient(current.user.id); })
         .catch(fail).finally(function () { btn.disabled = false; });

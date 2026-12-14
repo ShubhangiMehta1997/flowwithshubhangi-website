@@ -7,6 +7,7 @@
     ["flexibility", "Flexibility", "higher is better"], ["strength", "Strength", "higher is better"],
     ["energy", "Energy", "higher is better"], ["sleep", "Sleep", "higher is better"],
     ["calm", "Calm", "higher is better"], ["pain", "Pain", "lower is better"]];
+  var MOODS = ["Calm", "Grateful", "Joyful", "Energised", "Tired", "Anxious", "Tender", "Restless"];
   var VIEWS = ["vLogin", "vInvite", "vOnboard", "vDash", "vLoading"];
   var data = null, tickTimer = null, lastReload = 0;
 
@@ -23,11 +24,22 @@
   else show("vLogin");
 
   /* ---------------- sign in */
+  var byEmail = false;
+  F.phoneInput($("#lPhone"));
+  $$(".seg button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      byEmail = b.dataset.by === "email";
+      $$(".seg button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+      $("#lPhoneRow").hidden = byEmail; $("#lEmailRow").hidden = !byEmail;
+      msg($("#loginMsg"), ""); (byEmail ? $("#lEmail") : $("#lPhone")).focus();
+    });
+  });
   $("#loginForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    var m = $("#loginMsg"), btn = e.target.querySelector("button");
+    var m = $("#loginMsg"), btn = e.target.querySelector("button[type=submit]"), bad = byEmail ? "" : $("#lPhone")._phoneError();
+    if (bad) return msg(m, bad);
     btn.disabled = true; msg(m, "Signing in…", true);
-    F.api("POST", "/api/login", { phone: $("#lPhone").value, password: $("#lPass").value })
+    F.api("POST", "/api/login", byEmail ? { email: $("#lEmail").value, password: $("#lPass").value } : { phone: $("#lPhone")._phone(), password: $("#lPass").value })
       .then(function (d) {
         F.setToken(d.token);
         if (d.role === "admin") { location.href = "admin.html"; return; }
@@ -42,6 +54,7 @@
     show("vLoading");
     F.api("GET", "/api/invite?token=" + encodeURIComponent(tok)).then(function (d) {
       $("#invName").textContent = firstName(d.name);
+      if (d.phone) $("#invPhone").textContent = F.fmtPhone(d.phone);
       $("#consentRow").hidden = !d.needsConsent;
       show("vInvite");
     }).catch(function (err) {
@@ -75,11 +88,12 @@
 
   function onboard() {
     goalChips($("#goalChips"), data.user.goals || []);
+    $("#oEmail").value = data.user.email || "";
     show("vOnboard");
   }
   $("#onboardForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    var body = { goals: chosen($("#goalChips")), intake: { experience: $("#oExp").value, health: $("#oHealth").value } };
+    var body = { goals: chosen($("#goalChips")), intake: { experience: $("#oExp").value, health: $("#oHealth").value }, email: $("#oEmail").value };
     F.api("POST", "/api/profile", body).then(function () { load(); }).catch(function (err) { msg($("#onboardMsg"), err.message); });
   });
   $("#skipOnboard").addEventListener("click", function () { try { sessionStorage.setItem("fws-skip-onboard", "1"); } catch (e) {} render(); });
@@ -103,7 +117,7 @@
     var d = data, s = d.stats;
     $("#dName").textContent = firstName(d.user.name);
     renderNext(); renderTiles(); renderCalendar(); renderMonths(); renderMilestones(); renderChecks();
-    renderNotes(); renderTables();
+    renderNotes(); renderTables(); loadJournal();
     show("vDash");
     var cal = $(".cal"); if (cal) cal.scrollLeft = cal.scrollWidth;   // phones: start at the latest weeks
     clearInterval(tickTimer); tickTimer = setInterval(renderNext, 30000);
@@ -259,6 +273,49 @@
       .catch(function (err) { msg($("#checkMsg"), err.message); });
   });
 
+  /* ---------------- journal */
+  var jEntries = [], jEditing = null;
+  $("#jMoods").innerHTML = MOODS.map(function (x) { return '<label class="chip"><input type="checkbox" value="' + x + '"><span>' + x + "</span></label>"; }).join("");
+  $("#jMoods").addEventListener("change", function (e) { $$("input", $("#jMoods")).forEach(function (i) { if (i !== e.target) i.checked = false; }); });   // one mood, or none
+  function loadJournal(older) {
+    var last = older && jEntries.length ? jEntries[jEntries.length - 1].id : "";
+    F.api("GET", "/api/journal" + (last ? "?before=" + last : "")).then(function (d) {
+      jEntries = last ? jEntries.concat(d.entries) : d.entries;
+      $("#jMore").hidden = !d.more;
+      $("#jList").innerHTML = jEntries.length ? jEntries.map(function (j) {
+        return '<div class="note"><p>' + esc(j.body) + "</p><time>" + F.when(j.created_at) + (j.mood ? " · " + esc(j.mood) : "") + (j.updated_at ? " · edited" : "") + '</time> <span class="pill' + (j.shared ? " pill--ok" : "") + '">' + (j.shared ? "Shared with Shubhangi" : "Private") +
+          '</span> <button class="linkish" type="button" data-jedit="' + j.id + '">Edit</button> <button class="linkish" type="button" data-jdel="' + j.id + '">Delete</button></div>';
+      }).join("") : '<p class="empty">Your first entry will appear here.</p>';
+    }).catch(function (err) { msg($("#journalMsg"), err.message); });
+  }
+  function jReset() {
+    jEditing = null; var f = $("#journalForm"); f.reset();
+    f.querySelector("button[type=submit]").textContent = "Save entry"; $("#jCancel").hidden = true; msg($("#journalMsg"), "");
+  }
+  $("#jMore").addEventListener("click", function () { loadJournal(true); });
+  $("#jCancel").addEventListener("click", jReset);
+  $("#jList").addEventListener("click", function (e) {
+    var ed = e.target.closest("[data-jedit]"), del = e.target.closest("[data-jdel]"), f = $("#journalForm");
+    if (ed) {
+      var j = jEntries.filter(function (x) { return x.id === +ed.dataset.jedit; })[0];
+      jEditing = j.id; f.body.value = j.body; f.shared.checked = !!j.shared;
+      $$("input", $("#jMoods")).forEach(function (i) { i.checked = i.value === j.mood; });
+      f.querySelector("button[type=submit]").textContent = "Save changes"; $("#jCancel").hidden = false; msg($("#journalMsg"), "");
+      f.scrollIntoView({ behavior: "smooth", block: "center" }); f.body.focus({ preventScroll: true });
+    }
+    if (del && confirm("Delete this entry? This can't be undone.")) {
+      F.api("DELETE", "/api/journal/" + del.dataset.jdel).then(function () { if (jEditing === +del.dataset.jdel) jReset(); toast("Entry deleted"); loadJournal(); })
+        .catch(function (err) { msg($("#journalMsg"), err.message); });
+    }
+  });
+  $("#journalForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = e.target, btn = f.querySelector("button[type=submit]"); btn.disabled = true;
+    F.api(jEditing ? "PATCH" : "POST", "/api/journal" + (jEditing ? "/" + jEditing : ""), { body: f.body.value, mood: chosen($("#jMoods"))[0] || null, shared: f.shared.checked })
+      .then(function () { toast(f.shared.checked ? "Saved and shared with Shubhangi" : "Saved privately"); jReset(); loadJournal(); })
+      .catch(function (err) { msg($("#journalMsg"), err.message); }).finally(function () { btn.disabled = false; });
+  });
+
   function renderNotes() {
     var n = data.notes || [];
     $("#notes").innerHTML = n.length ? n.map(function (x) { return '<div class="note"><p>' + esc(x.body) + "</p><time>" + F.fmtDate(x.created_at) + "</time></div>"; }).join("")
@@ -288,6 +345,7 @@
   /* ---------------- profile, sign out, print */
   $("#profileBtn").addEventListener("click", function () {
     var p = $("#profilePanel"); p.hidden = !p.hidden;
+    $("#pPhone").value = F.fmtPhone(data.user.phone);
     $("#pEmail").value = data.user.email || "";
     goalChips($("#pGoals"), data.user.goals || []);
     if (!p.hidden) p.scrollIntoView({ behavior: "smooth" });
@@ -296,7 +354,7 @@
   $("#goalsForm").addEventListener("submit", function (e) {
     e.preventDefault();
     F.api("POST", "/api/profile", { email: $("#pEmail").value, goals: chosen($("#pGoals")) })
-      .then(function () { msg($("#goalsMsg"), "Saved.", true); data.user.goals = chosen($("#pGoals")); })
+      .then(function () { msg($("#goalsMsg"), "Saved.", true); data.user.goals = chosen($("#pGoals")); data.user.email = $("#pEmail").value.trim().toLowerCase(); })
       .catch(function (err) { msg($("#goalsMsg"), err.message); });
   });
   $("#pwForm").addEventListener("submit", function (e) {
