@@ -125,6 +125,18 @@
 .mini label { display: grid; gap: 6px; font-size: 13px; color: var(--sage); }
 .mini input, .mini select, .mini textarea { font: 300 15px/1.4 var(--sans); color: var(--forest); background: var(--cream); border: 1px solid var(--stone); border-radius: 10px; padding: 10px 12px; width: 100%; }
 .mini textarea { min-height: 110px; resize: vertical; }
+.mini label.check { display: flex; gap: 10px; align-items: flex-start; }
+.mini .check input { width: 18px; padding: 0; margin-top: 1px; }
+.att-pkg { font: 300 14px/1.3 var(--sans); color: var(--forest); background: var(--cream); border: 1px solid var(--stone); border-radius: 8px; padding: 6px 8px; width: 100%; max-width: 250px; }
+.grid > *, .mini label, .mini input, .mini select { min-width: 0; }
+@media (max-width: 640px) {
+  .mini input[type="date"] { padding: 10px 6px; font-size: 14px; }
+  .att-table tr { display: grid; grid-template-columns: 1fr auto; padding: 10px 0; border-bottom: 1px solid var(--stone); }
+  .att-table td { border: 0; padding: 4px 0; }
+  .att-table td:nth-child(2) { grid-row: 2; grid-column: 1 / -1; }
+  .att-pkg { max-width: none; font-size: 15px; padding: 9px 10px; }
+}
+.att-pkg.is-none { border-color: var(--clay); color: var(--clay-dark); }
 .mini input:focus, .mini select:focus, .mini textarea:focus { outline: none; border-color: var(--clay); }
 .daypick { display: flex; flex-wrap: wrap; gap: 6px; }
 .presets { display: flex; flex-wrap: wrap; gap: 8px; }

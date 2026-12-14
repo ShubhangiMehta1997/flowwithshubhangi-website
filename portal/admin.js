@@ -2,11 +2,11 @@
 (function () {
   var F = window.FWS, $ = F.$, $$ = F.$$, esc = F.esc;
   var DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-  var KIND_LABEL = { group: "Group", online: "1:1 Online", home: "1:1 Home visit", trial: "Trial", other: "Other" };
+  var KIND_LABEL = F.KIND_LABEL;
   var PRESETS = [
     ["group", 12, 0, "Group · 12 sessions"], ["group", 20, 0, "Group · Mon–Fri"],
     ["online", 12, 0, "Online · 12 sessions"], ["online", 20, 0, "Online · Mon–Fri"],
-    ["home", 12, 0, "Home visit · 12 sessions"], ["home", 20, 0, "Home visit · Mon–Fri"],
+    ["home", 12, 0, "1 on 1 · 12 sessions"], ["home", 20, 0, "1 on 1 · Mon–Fri"],
     ["trial", 1, 0, "Trial session"]];
   var CHECKS = ["flexibility", "strength", "energy", "sleep", "calm", "pain"];
   var clients = [], batches = [], current = null;
@@ -18,10 +18,10 @@
   function fail(err) { if (err.status === 401) { location.href = "account.html"; return; } toast(err.message); }
   function form(el) { var o = {}; $$("[name]", el).forEach(function (i) { o[i.name] = i.type === "checkbox" ? i.checked : i.value; }); return o; }
   function opt(v, label, sel) { return '<option value="' + esc(v) + '"' + (sel ? " selected" : "") + ">" + esc(label) + "</option>"; }
-  function inviteUrl(tok) { return location.origin + "/account.html?invite=" + tok; }
+  function inviteUrl(tok) { return location.origin + "/setup?k=" + tok; }
   function inviteText(name, tok) {
-    return "Namaste " + String(name).split(" ")[0] + " 🌿\n\nHere is your personal link to set up your flowwithshubhangi account. From there you can join your online classes, see your sessions and track your progress:\n\n" +
-      inviteUrl(tok) + "\n\nThe link works for 7 days. After that, sign in at flowwithshubhangi.com/account with your phone number.";
+    return "Namaste " + String(name).split(" ")[0] + " 🙏\n\n*Click here for Account Setup:*\n" + inviteUrl(tok) +
+      "\n\nOnce you're set up, you can join your online classes, see your sessions and track your progress.\n\nThe link works for 7 days. After that, sign in at flowwithshubhangi.com/account with your phone number.";
   }
   function inviteBlock(c, tok) {
     return '<div class="panel panel--sand" style="margin-top:14px"><p style="margin:0 0 10px"><strong>Invite link for ' + esc(c.name) + "</strong> (valid 7 days)</p>" +
@@ -68,11 +68,11 @@
         '</div><div class="grid grid--2" style="margin-top:18px">' +
         '<div class="panel"><h2>Today&rsquo;s classes</h2>' + (d.todays_classes.length ? d.todays_classes.map(function (c) {
           return '<div class="note" style="margin-bottom:14px"><p><strong>' + F.time12(c.start_time) + "</strong> · " + esc(c.name) + ' <span class="pill">' + esc(KIND_LABEL[c.kind]) + "</span></p>" +
-            '<time>' + c.members + " members · " + (c.kind === "home" ? "mark attendance from the client page" : c.joined.length + " joined" + (c.joined.length ? ": " + esc(c.joined.join(", ")) : "")) + "</time></div>";
+            '<time>' + c.members + " members · " + (c.kind === "home" && !c.has_link ? "mark attendance from the client page" : c.joined.length + " joined" + (c.joined.length ? ": " + esc(c.joined.join(", ")) : "")) + "</time></div>";
         }).join("") : '<p class="empty">No classes scheduled today.</p>') + "</div>" +
         '<div class="panel"><h2>Renewals due</h2>' + (d.low_sessions.length ? '<table class="table"><tbody>' + d.low_sessions.map(function (c) {
           return '<tr><td><button class="linkish" data-open="' + c.id + '">' + esc(c.name) + '</button></td><td class="num">' + c.remaining + ' left</td><td class="num"><a class="linkish" target="_blank" rel="noopener" href="' +
-            F.waLink(c.phone, "Namaste " + c.name.split(" ")[0] + " 🌿 Just a gentle note: you have " + c.remaining + " session" + (c.remaining === 1 ? "" : "s") + " left in your package. Would you like to renew so your practice continues smoothly?") + '">Remind on WhatsApp</a></td></tr>';
+            F.waLink(c.phone, "Namaste " + c.name.split(" ")[0] + " 🙏 Just a gentle note: you have " + c.remaining + " session" + (c.remaining === 1 ? "" : "s") + " left in your package. Would you like to renew so your practice continues smoothly?") + '">Remind on WhatsApp</a></td></tr>';
         }).join("") + "</tbody></table>" : '<p class="empty">Everyone has sessions left.</p>') + "</div></div>" +
         '<div class="panel" style="margin-top:18px"><h2>Recent payments</h2>' + payTable(d.recent_payments) + "</div>";
       $$("[data-open]", box).forEach(function (b) { b.addEventListener("click", function () { openTab("clients"); openClient(+b.dataset.open); }); });
@@ -135,12 +135,16 @@
     F.api("GET", "/api/admin/clients/" + id).then(function (d) {
       current = d; var u = d.user, s = d.stats;
       var intake = u.intake || {};
+      // packages that can still take a session: running ones first (oldest first), then expired ones for late entries
+      var openPkgs = d.packages.filter(function (p) { return (p.status === "active" || p.status === "expired") && p.remaining > 0; })
+        .sort(function (a, b) { return (a.status === "expired") - (b.status === "expired") || (a.start_date < b.start_date ? -1 : a.start_date > b.start_date ? 1 : a.id - b.id); });
+      function pkgName(p) { return p.title + " (" + p.used + "/" + p.total + ")" + (p.status === "active" || p.status === "used" ? "" : " · " + p.status); }
       box.innerHTML = '<button class="back" type="button" id="backList">All clients</button>' +
         '<div class="dash-head" style="margin-bottom:20px"><div><h2 style="margin:0;font-size:44px">' + esc(u.name) + '</h2><p class="p-muted" style="margin:6px 0 0">+' + esc(u.phone) + (u.email ? " · " + esc(u.email) : "") +
         " · client since " + F.fmtDate(u.created_at) + (u.active ? "" : ' · <span class="pill pill--off">Inactive</span>') + "</p></div>" +
-        '<div class="dash-actions"><a class="btn btn--small" target="_blank" rel="noopener" href="' + F.waLink(u.phone, "Namaste " + u.name.split(" ")[0] + " 🌿 ") + '">WhatsApp</a>' +
+        '<div class="dash-actions"><a class="btn btn--small" target="_blank" rel="noopener" href="' + F.waLink(u.phone, "Namaste " + u.name.split(" ")[0] + " 🙏 ") + '">WhatsApp</a>' +
         '<button class="btn btn--small btn--ghost" id="newInvite" type="button">' + (u.has_password ? "Password reset link" : "New invite link") + "</button></div></div>" +
-        '<div id="inviteOut"></div>' +
+        '<div id="inviteOut" style="margin-bottom:18px"></div>' +
         '<div class="grid grid--4">' + tile("Sessions left", s.remaining, "", s.remaining <= 2 ? "tile--warn" : "tile--accent") + tile("Sessions done", s.total, s.first_session ? "since " + F.fmtShort(s.first_session) : "") +
         tile("This month", s.this_month, "") + tile("Week streak", s.streak_weeks, "best " + s.best_streak_weeks) + "</div>" +
 
@@ -165,10 +169,15 @@
         // Attendance
         '<div class="panel"><div class="panel__head"><h3>Sessions</h3></div>' +
         '<form class="mini" id="attForm"><div class="row"><label>Date<input name="date" type="date" value="' + F.todayMumbai() + '"></label><label>Type<select name="kind">' +
-        opt("home", "Home visit") + opt("online", "Online") + opt("group", "Group") + '</select></label></div><div><button class="btn btn--small" type="submit">Mark session done</button></div></form>' +
-        (d.attendance.length ? '<div class="table-wrap" style="margin-top:14px;max-height:340px;overflow:auto"><table class="table"><tbody>' + d.attendance.map(function (a) {
-          return "<tr><td>" + F.fmtDate(a.date) + "</td><td>" + esc(a.batch || KIND_LABEL[a.kind] || a.kind) + '</td><td class="p-small p-muted">' + (a.source === "join" ? "joined online" : "marked") + (a.package_id ? "" : " · no package") +
-            '</td><td class="num"><button class="linkish" data-del="attendance/' + a.id + '">Remove</button></td></tr>';
+        ["home", "online", "group"].map(function (k) { return opt(k, KIND_LABEL[k], openPkgs[0] && openPkgs[0].kind === k); }).join("") + '</select></label></div><label>Count towards<select name="package_id">' +
+        openPkgs.map(function (p, i) { return opt(p.id, pkgName(p), i === 0); }).join("") + opt("none", "No package") + '</select></label>' +
+        (openPkgs.length ? "" : '<p class="p-small p-muted" style="margin:0">There is no open package. Add one on the left first, or mark the session now and assign it later.</p>') + '<div><button class="btn btn--small" type="submit">Mark session done</button></div></form>' +
+        (d.attendance.length ? '<div class="table-wrap" style="margin-top:14px;max-height:340px;overflow:auto"><table class="table att-table"><tbody>' + d.attendance.map(function (a) {
+          return "<tr><td>" + F.fmtDate(a.date) + '<br><span class="p-small p-muted">' + esc(a.batch || KIND_LABEL[a.kind] || a.kind) + " · " + (a.source === "join" ? "joined online" : "marked") +
+            '</span></td><td><select class="att-pkg' + (a.package_id ? "" : " is-none") + '" data-att="' + a.id + '" aria-label="Package for ' + F.fmtDate(a.date) + '">' +
+            d.packages.filter(function (p) { return p.id === a.package_id || openPkgs.indexOf(p) >= 0; }).map(function (p) { return opt(p.id, pkgName(p), p.id === a.package_id); }).join("") +
+            opt("none", "No package", !a.package_id) + "</select></td>" +
+            '<td class="num"><button class="linkish" data-del="attendance/' + a.id + '">Remove</button></td></tr>';
         }).join("") + "</tbody></table></div>" : '<p class="empty" style="margin-top:12px">No sessions yet.</p>') + "</div></div>" +
 
         '<div class="grid grid--2" style="margin-top:18px">' +
@@ -224,7 +233,19 @@
       });
     });
     submit("#pkgForm", "/api/admin/clients/" + id + "/packages", "POST", "Package added");
-    submit("#attForm", "/api/admin/clients/" + id + "/attendance", "POST", "Session marked", function (r) { if (!r.package_id) toast("Marked, but no open package to count it against"); });
+    submit("#attForm", "/api/admin/clients/" + id + "/attendance", "POST", "Session marked");
+    // choosing a package also sets the matching session type
+    $("#attForm").package_id.addEventListener("change", function (e) {
+      var p = current.packages.filter(function (x) { return String(x.id) === e.target.value; })[0];
+      if (p && ["home", "online", "group"].indexOf(p.kind) >= 0) $("#attForm").kind.value = p.kind;
+    });
+    $$("[data-att]", box).forEach(function (s) {
+      s.addEventListener("change", function () {
+        s.disabled = true;
+        F.api("PATCH", "/api/admin/attendance/" + s.dataset.att, { package_id: s.value })
+          .then(function () { toast(s.value === "none" ? "Removed from package" : "Counted towards the package"); }).catch(fail).finally(function () { openClient(id); });
+      });
+    });
     submit("#payForm", "/api/admin/clients/" + id + "/payments", "POST", "Payment recorded");
     submit("#noteForm", "/api/admin/clients/" + id + "/notes", "POST", "Note sent");
     submit("#planForm", "/api/admin/clients/" + id + "/plan", "PUT", "Plan saved");
@@ -265,7 +286,7 @@
     box.innerHTML = '<p class="empty">Loading…</p>';
     Promise.all([F.api("GET", "/api/admin/batches"), F.api("GET", "/api/admin/clients")]).then(function (r) {
       batches = r[0].batches; clients = r[1].clients;
-      box.innerHTML = '<div class="panel__head"><p class="p-muted" style="margin:0;max-width:640px">A batch is a repeating class, either a group or a regular 1:1 slot. Members see it on their dashboard. For online batches, the <strong>Join</strong> button opens your class link 10 minutes before start, only for members with sessions left, and records attendance automatically.</p>' +
+      box.innerHTML = '<div class="panel__head"><p class="p-muted" style="margin:0;max-width:640px">A batch is a repeating class, either a group or a regular 1 on 1 slot. Members see it on their dashboard. For online batches, the <strong>Join</strong> button opens your class link 10 minutes before start, only for members with sessions left, and records attendance automatically.</p>' +
         '<button class="btn btn--small" type="button" id="bNew">New batch</button></div><div id="bEdit"></div><div class="stack" id="bList"></div>';
       $("#bNew").addEventListener("click", function () { editBatch(null); });
       $("#bList").innerHTML = batches.length ? batches.map(function (b) {
@@ -273,7 +294,7 @@
           '</h3><div class="dash-actions"><button class="btn btn--small btn--ghost" data-edit="' + b.id + '">Edit</button><button class="btn btn--small btn--ghost" data-members="' + b.id + '">Members (' + b.members.length + ')</button>' +
           '<button class="btn btn--small btn--ghost" data-remind="' + b.id + '">Copy reminder</button></div></div>' +
           '<p style="margin:0">' + esc(b.days.split(",").join(", ")) + " · " + F.time12(b.start_time) + " · " + b.duration_min + " min" + (b.location ? " · " + esc(b.location) : "") +
-          (b.kind !== "home" ? " · " + (b.meet_url ? "class link set" : '<span style="color:var(--clay-dark)">no class link yet</span>') : "") + "</p>" +
+          (b.kind !== "home" || b.meet_url ? " · " + (b.meet_url ? "class link set" : '<span style="color:var(--clay-dark)">no class link yet</span>') : "") + "</p>" +
           '<p class="p-small p-muted" style="margin:8px 0 0">' + (b.members.length ? esc(b.members.map(function (m) { return m.name; }).join(", ")) : "No members yet") + '</p><div data-slot="' + b.id + '"></div></div>';
       }).join("") : '<p class="empty">No batches yet. Create your first class schedule.</p>';
       $$("[data-edit]", box).forEach(function (b) { b.addEventListener("click", function () { editBatch(batches.filter(function (x) { return x.id === +b.dataset.edit; })[0]); }); });
@@ -281,7 +302,7 @@
       $$("[data-remind]", box).forEach(function (b) {
         b.addEventListener("click", function () {
           var x = batches.filter(function (y) { return y.id === +b.dataset.remind; })[0];
-          var t = "Namaste 🌿 Gentle reminder: " + x.name + " today at " + F.time12(x.start_time) + "." + (x.kind !== "home" ? " Join from your account: flowwithshubhangi.com/account (the Join button opens 10 minutes before)." : "") + " See you on the mat.";
+          var t = "Namaste 🙏 Gentle reminder: " + x.name + " today at " + F.time12(x.start_time) + "." + (x.kind !== "home" || x.meet_url ? " Join from your account: flowwithshubhangi.com/account (the Join button opens 10 minutes before)." : "") + " See you on the mat.";
           navigator.clipboard.writeText(t).then(function () { toast("Reminder copied. Paste it in WhatsApp"); });
         });
       });
@@ -292,10 +313,10 @@
     var days = x.days.split(",");
     $("#bEdit").innerHTML = '<form class="panel mini" id="bForm" style="margin:16px 0"><h3>' + (b ? "Edit batch" : "New batch") + '</h3><div class="row">' +
       '<label>Name<input name="name" value="' + esc(x.name) + '" placeholder="Morning online flow" required></label>' +
-      '<label>Type<select name="kind">' + opt("group", "Group", x.kind === "group") + opt("online", "Online", x.kind === "online") + opt("home", "Home visit", x.kind === "home") + "</select></label>" +
+      '<label>Type<select name="kind">' + opt("group", "Group", x.kind === "group") + opt("online", "Online", x.kind === "online") + opt("home", "1 on 1", x.kind === "home") + "</select></label>" +
       '<label>Start time (Mumbai)<input name="start_time" type="time" value="' + esc(x.start_time) + '"></label><label>Minutes<input name="duration_min" type="number" min="10" max="180" value="' + x.duration_min + '"></label></div>' +
       '<div><span class="p-small p-muted">Days</span><div class="daypick chips" style="margin-top:6px">' + DAYS.map(function (d) { return '<label class="chip"><input type="checkbox" data-day="' + d + '"' + (days.indexOf(d) >= 0 ? " checked" : "") + "><span>" + d + "</span></label>"; }).join("") + "</div></div>" +
-      '<div class="row"><label>Class link (Google Meet / Zoom)<input name="meet_url" value="' + esc(x.meet_url || "") + '" placeholder="https://meet.google.com/..."></label><label>Location (group/home)<input name="location" value="' + esc(x.location || "") + '" placeholder="e.g. Bandra West"></label></div>' +
+      '<div class="row"><label>Class link (Google Meet / Zoom)<input name="meet_url" value="' + esc(x.meet_url || "") + '" placeholder="https://meet.google.com/..."></label><label>Location (in person)<input name="location" value="' + esc(x.location || "") + '" placeholder="e.g. Bandra West"></label></div>' +
       '<label class="check"><input type="checkbox" name="public"' + (x.public ? " checked" : "") + "> Show on the public Schedule page (time and days only, never the link)</label>" +
       '<label class="check"><input type="checkbox" name="active"' + (x.active ? " checked" : "") + "> Active</label>" +
       '<div class="btn-row" style="margin-top:4px"><button class="btn btn--small" type="submit">Save batch</button>' + (b ? '<button class="btn btn--small btn--ghost" type="button" id="bDelete">Delete batch</button>' : "") +

@@ -33,7 +33,9 @@
   function fmtMonth(m) { var p = m.split("-"); return MONTHS[+p[1] - 1]; }
   function rupees(paise) { return "₹" + Math.round((paise || 0) / 100).toLocaleString("en-IN"); }
   function time12(hhmm) { var p = hhmm.split(":"), h = +p[0]; return (h % 12 || 12) + ":" + p[1] + (h < 12 ? " am" : " pm"); }
-  function waLink(phone, text) { return "https://wa.me/" + String(phone || WHATSAPP).replace(/\D/g, "") + (text ? "?text=" + encodeURIComponent(text) : ""); }
+  function waLink(phone, text) { // not wa.me: its redirect turns emojis into "\uFFFD"
+    return "https://api.whatsapp.com/send?phone=" + String(phone || WHATSAPP).replace(/\D/g, "") + (text ? "&text=" + encodeURIComponent(text) : ""); }
+  var KIND_LABEL = { group: "Group", online: "Online", home: "1 on 1", trial: "Trial", other: "Other" };
   function todayMumbai() { return new Date(Date.now() + 330 * 60e3).toISOString().slice(0, 10); }
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -62,5 +64,5 @@
   }
 
   window.FWS = { api: api, token: token, setToken: setToken, esc: esc, fmtDate: fmtDate, fmtShort: fmtShort, fmtMonth: fmtMonth,
-    rupees: rupees, time12: time12, waLink: waLink, todayMumbai: todayMumbai, $: $, $$: $$, icsFor: icsFor, WHATSAPP: WHATSAPP };
+    rupees: rupees, time12: time12, waLink: waLink, KIND_LABEL: KIND_LABEL, todayMumbai: todayMumbai, $: $, $$: $$, icsFor: icsFor, WHATSAPP: WHATSAPP };
 })();

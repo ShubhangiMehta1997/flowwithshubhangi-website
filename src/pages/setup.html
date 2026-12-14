@@ -1,0 +1,20 @@
+<!-- title: Account Setup | flowwithshubhangi -->
+<!-- ogtitle: Click here for Account Setup -->
+<!-- description: Set your password to join your classes and follow your progress with Shubhangi. -->
+<!-- noindex: 1 -->
+<section class="section">
+  <div class="container statement">
+    <p class="eyebrow">Account setup</p>
+    <h1>One <em>moment.</em></h1>
+    <p>Opening your account setup. If nothing happens, <a id="go" href="account.html">tap here to continue</a>.</p>
+  </div>
+</section>
+<script>
+  // Short link from WhatsApp: /setup?k=CODE opens the set-password screen
+  (function () {
+    var k = new URLSearchParams(location.search).get("k") || "";
+    var to = "account.html" + (/^[A-Za-z0-9]+$/.test(k) ? "?invite=" + k : "");
+    document.getElementById("go").href = to;
+    location.replace(to);
+  })();
+</script>

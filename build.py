@@ -53,7 +53,7 @@ def business_jsonld():
         "name": "flowwithshubhangi",
         "alternateName": "Yoga with Shubhangi",
         "url": SITE + "/",
-        "image": SITE + "/assets/og-image.jpg",
+        "image": SITE + "/assets/share-yoga.jpg",
         "logo": SITE + "/assets/icon-512.png",
         "telephone": "+" + WHATSAPP,
         "email": "hello@flowwithshubhangi.com",
@@ -64,7 +64,7 @@ def business_jsonld():
                        "Weight management", "Meditation", "Pranayama", "Alignment"],
         "makesOffer": [offer("Small group yoga classes", "Small group classes in Mumbai"),
                        offer("Live online yoga classes", "One-to-one live online classes, worldwide"),
-                       offer("Private home yoga sessions", "One-to-one sessions at your home in Mumbai"),
+                       offer("1 on 1 yoga sessions", "One-to-one sessions at your home in Mumbai"),
                        offer("Prenatal and postpartum yoga", "Yoga before and after birth"),
                        offer("Workplace yoga", "Yoga sessions for teams")],
         "sameAs": [x for x in [INSTAGRAM] if x],
@@ -106,7 +106,8 @@ for page in pages:
     html = layout
     for key in NAV_KEYS:
         html = html.replace(f"{{{{active_{key}}}}}", ' aria-current="page"' if meta.get("nav") == key else "")
-    html = (html.replace("{{title}}", meta.get("title", "flowwithshubhangi"))
+    html = (html.replace("{{ogtitle}}", meta.get("ogtitle") or meta.get("title", "flowwithshubhangi"))
+                .replace("{{title}}", meta.get("title", "flowwithshubhangi"))
                 .replace("{{description}}", meta.get("description", ""))
                 .replace("{{canonical}}", SITE + url_path)
                 .replace("{{base}}", '\n  <base href="/">' if name == "404" else "")

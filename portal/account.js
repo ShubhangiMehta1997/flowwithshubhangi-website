@@ -105,6 +105,7 @@
     renderNext(); renderTiles(); renderCalendar(); renderMonths(); renderMilestones(); renderChecks();
     renderNotes(); renderTables();
     show("vDash");
+    var cal = $(".cal"); if (cal) cal.scrollLeft = cal.scrollWidth;   // phones: start at the latest weeks
     clearInterval(tickTimer); tickTimer = setInterval(renderNext, 30000);
     var standalone = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
     $("#installHint").hidden = standalone;
@@ -124,7 +125,7 @@
     var when = (c.date === F.todayMumbai() ? "Today" : weekday(c.date) + ", " + F.fmtShort(c.date)) + " · " + F.time12(c.start_time) + " · " + c.duration_min + " min";
     var count = live ? "Class is on now" : mins < 60 ? "Starts in " + mins + " min" : mins < 1440 ? "Starts in " + Math.floor(mins / 60) + " h " + (mins % 60) + " min" : "";
     var action;
-    if (c.kind === "home") action = '<span class="pill">In person</span>';
+    if (c.kind === "home" && !c.has_link) action = '<span class="pill">In person</span>';
     else if (data.stats.remaining <= 0) action = '<a class="btn btn--light" href="' + F.waLink(F.WHATSAPP, "Hi Shubhangi, I'd like to renew my yoga package.") + '" target="_blank" rel="noopener">Renew to join</a>';
     else if (c.can_join) action = '<button class="btn btn--light" type="button" id="joinBtn" data-batch="' + c.batch_id + '">Join class now</button>';
     else action = '<button class="btn btn--light" type="button" disabled>Join opens 10 min before</button>';
@@ -280,10 +281,9 @@
       "</tbody></table>" : '<p class="empty">No payments recorded yet.</p>';
     var h = data.attendance;
     $("#history").innerHTML = h.length ? '<table class="table"><thead><tr><th>Date</th><th>Class</th><th>Type</th></tr></thead><tbody>' +
-      h.slice(0, 60).map(function (a) { return "<tr><td>" + F.fmtDate(a.date) + "</td><td>" + esc(a.batch || "Session") + "</td><td>" + esc(cap(a.kind)) + "</td></tr>"; }).join("") +
+      h.slice(0, 60).map(function (a) { return "<tr><td>" + F.fmtDate(a.date) + "</td><td>" + esc(a.batch || "Session") + "</td><td>" + esc(F.KIND_LABEL[a.kind] || a.kind) + "</td></tr>"; }).join("") +
       "</tbody></table>" + (h.length > 60 ? '<p class="p-small p-muted">Showing your latest 60 of ' + h.length + " sessions.</p>" : "") : '<p class="empty">Your sessions will be listed here.</p>';
   }
-  function cap(s) { return s ? s[0].toUpperCase() + s.slice(1) : ""; }
 
   /* ---------------- profile, sign out, print */
   $("#profileBtn").addEventListener("click", function () {
