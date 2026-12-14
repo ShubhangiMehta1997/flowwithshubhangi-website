@@ -19,14 +19,14 @@
   function form(el) { var o = {}; $$("[name]", el).forEach(function (i) { o[i.name] = i.type === "checkbox" ? i.checked : i._phone ? i._phone() : i.value; }); return o; }
   function opt(v, label, sel) { return '<option value="' + esc(v) + '"' + (sel ? " selected" : "") + ">" + esc(label) + "</option>"; }
   function inviteUrl(tok) { return location.origin + "/setup?k=" + tok; }
-  function inviteText(name, tok) {
-    return "Namaste " + String(name).split(" ")[0] + " 🙏\n\n*Click here for Account Setup:*\n" + inviteUrl(tok) +
-      "\n\nOnce you're set up, you can join your online classes, see your sessions and track your progress.\n\nThe link works for 7 days. After that, sign in at flowwithshubhangi.com/account with your phone number.";
+  function inviteText(name, tok, reset) {
+    return "Namaste " + String(name).split(" ")[0] + " 🙏\n\n" + (reset ? "*Click here to set a new password:*" : "Welcome to the Flow Family!\n\n*Click here for Account Setup:*") + "\n" + inviteUrl(tok) +
+      (reset ? "\n\nThe link works for 7 days." : "\n\nOnce you're set up, you can join your online classes, see your sessions and track your progress.\n\nThe link works for 7 days. After that, sign in at flowwithshubhangi.com/account with your phone number.");
   }
   function inviteBlock(c, tok) {
     return '<div class="panel panel--sand" style="margin-top:14px"><p style="margin:0 0 10px"><strong>Invite link for ' + esc(c.name) + "</strong> (valid 7 days)</p>" +
       '<input readonly style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--stone);background:var(--cream)" value="' + esc(inviteUrl(tok)) + '">' +
-      '<div class="btn-row" style="margin-top:12px"><a class="btn btn--small" target="_blank" rel="noopener" href="' + F.waLink(c.phone, inviteText(c.name, tok)) + '">Send on WhatsApp</a>' +
+      '<div class="btn-row" style="margin-top:12px"><a class="btn btn--small" target="_blank" rel="noopener" href="' + F.waLink(c.phone, inviteText(c.name, tok, c.has_password)) + '">Send on WhatsApp</a>' +
       '<button class="btn btn--small btn--ghost" type="button" data-copy="' + esc(inviteUrl(tok)) + '">Copy link</button></div></div>';
   }
   document.addEventListener("click", function (e) {
@@ -61,14 +61,14 @@
     F.api("GET", "/api/admin/overview").then(function (d) {
       box.innerHTML =
         '<div class="grid grid--4">' +
-        tile("Active clients", d.active_clients, d.clients + " in total", "tile--accent") +
+        tile("Flow Family", d.active_clients, "active members, " + d.clients + " in total", "tile--accent") +
         tile("Received this month", F.rupees(d.month_revenue_paise), d.month_payments + " payments") +
         tile("Classes today", d.todays_classes.length, F.fmtDate(d.today)) +
-        tile("Running low", d.low_sessions.length, "clients with 2 or fewer sessions", d.low_sessions.length ? "tile--warn" : "") +
+        tile("Running low", d.low_sessions.length, "members with 2 or fewer sessions", d.low_sessions.length ? "tile--warn" : "") +
         '</div><div class="grid grid--2" style="margin-top:18px">' +
         '<div class="panel"><h2>Today&rsquo;s classes</h2>' + (d.todays_classes.length ? d.todays_classes.map(function (c) {
           return '<div class="note" style="margin-bottom:14px"><p><strong>' + F.time12(c.start_time) + "</strong> · " + esc(c.name) + ' <span class="pill">' + esc(KIND_LABEL[c.kind]) + "</span></p>" +
-            '<time>' + c.members + " members · " + (c.kind === "home" && !c.has_link ? "mark attendance from the client page" : c.joined.length + " joined" + (c.joined.length ? ": " + esc(c.joined.join(", ")) : "")) + "</time></div>";
+            '<time>' + c.members + " members · " + (c.kind === "home" && !c.has_link ? "mark attendance from the member’s page" : c.joined.length + " joined" + (c.joined.length ? ": " + esc(c.joined.join(", ")) : "")) + "</time></div>";
         }).join("") : '<p class="empty">No classes scheduled today.</p>') + "</div>" +
         '<div class="panel"><h2>Renewals due</h2>' + (d.low_sessions.length ? '<table class="table"><tbody>' + d.low_sessions.map(function (c) {
           return '<tr><td><button class="linkish" data-open="' + c.id + '">' + esc(c.name) + '</button></td><td class="num">' + c.remaining + ' left</td><td class="num"><a class="linkish" target="_blank" rel="noopener" href="' +
@@ -81,7 +81,7 @@
   function tile(label, num, sub, cls) { return '<div class="tile ' + (cls || "") + '"><div class="tile__label">' + label + '</div><div class="tile__num">' + num + '</div><p class="tile__sub">' + esc(sub) + "</p></div>"; }
   function payTable(list, withDelete) {
     if (!list.length) return '<p class="empty">No payments yet.</p>';
-    return '<div class="table-wrap"><table class="table"><thead><tr><th>Date</th>' + (list[0].name ? "<th>Client</th>" : "") + '<th>Method</th><th class="num">Amount</th>' + (withDelete ? "<th></th>" : "") + "</tr></thead><tbody>" +
+    return '<div class="table-wrap"><table class="table"><thead><tr><th>Date</th>' + (list[0].name ? "<th>Member</th>" : "") + '<th>Method</th><th class="num">Amount</th>' + (withDelete ? "<th></th>" : "") + "</tr></thead><tbody>" +
       list.map(function (p) {
         return "<tr><td>" + F.fmtDate(p.paid_on) + "</td>" + (p.name ? "<td>" + esc(p.name) + "</td>" : "") + "<td>" + esc(p.method.toUpperCase()) + (p.ref ? ' <span class="p-small p-muted">' + esc(p.ref) + "</span>" : "") +
           '</td><td class="num">' + F.rupees(p.amount_paise) + "</td>" + (withDelete ? '<td class="num"><button class="linkish" data-del="payments/' + p.id + '">Remove</button></td>' : "") + "</tr>";
@@ -95,8 +95,8 @@
     F.api("GET", "/api/admin/clients").then(function (d) {
       clients = d.clients;
       box.innerHTML = '<div class="panel__head"><input id="cSearch" placeholder="Search by name, phone or email" style="flex:1;max-width:360px;padding:12px 14px;border-radius:999px;border:1px solid var(--stone);background:var(--cream);font:300 15px var(--sans)">' +
-        '<button class="btn btn--small" type="button" id="cAddBtn">Add client</button></div>' +
-        '<form class="panel mini" id="cAdd" hidden style="margin-bottom:18px"><h3>New client</h3><div class="row">' +
+        '<button class="btn btn--small" type="button" id="cAddBtn">Add member</button></div>' +
+        '<form class="panel mini" id="cAdd" hidden style="margin-bottom:18px"><h3>New Flow Family member</h3><div class="row">' +
         '<label>Full name<input name="name" required></label><label>Phone (WhatsApp)<input name="phone" type="tel" placeholder="98200 12345" required></label><label>Email (optional)<input name="email" type="email"></label></div>' +
         '<div><button class="btn btn--small" type="submit">Create &amp; get invite link</button></div><div id="cAddOut"></div></form>' +
         '<div class="panel"><div class="table-wrap" id="cTable"></div></div>';
@@ -113,7 +113,7 @@
             '<p class="p-small" style="margin-top:10px"><button class="linkish" type="button" data-open="' + r.id + '">Open ' + esc(v.name) + "’s page to add a package →</button></p>";
           $("[data-open]", $("#cAddOut")).addEventListener("click", function () { openClient(r.id); });
           F.api("GET", "/api/admin/clients").then(function (d2) { clients = d2.clients; drawClients(""); });
-          toast("Client added");
+          toast("Added to the Flow Family");
         }).catch(fail);
       });
     }).catch(fail);
@@ -121,12 +121,12 @@
   function drawClients(q) {
     q = q.toLowerCase().trim();
     var list = clients.filter(function (c) { return !q || c.name.toLowerCase().indexOf(q) >= 0 || (c.email || "").indexOf(q) >= 0 || c.phone.indexOf(q.replace(/\D/g, "") || "~") >= 0; });
-    $("#cTable").innerHTML = list.length ? '<table class="table"><thead><tr><th>Client</th><th class="num">Left</th><th class="num">Done</th><th>Last session</th><th>Account</th></tr></thead><tbody>' +
+    $("#cTable").innerHTML = list.length ? '<table class="table"><thead><tr><th>Member</th><th class="num">Left</th><th class="num">Done</th><th>Last session</th><th>Account</th></tr></thead><tbody>' +
       list.map(function (c) {
         return '<tr class="click" data-id="' + c.id + '"><td><strong>' + esc(c.name) + '</strong><br><span class="p-small p-muted">' + esc(F.fmtPhone(c.phone)) + (c.email ? "<br>" + esc(c.email) : "") + "</span></td>" +
           '<td class="num"><span class="pill ' + (c.remaining <= 2 ? "pill--warn" : "pill--ok") + '">' + c.remaining + '</span></td><td class="num">' + c.total_sessions + "</td><td>" + (c.last_session ? F.fmtDate(c.last_session) : "—") + "</td>" +
           "<td>" + (!c.active ? '<span class="pill pill--off">Inactive</span>' : c.has_password ? '<span class="pill pill--ok">Signed up</span>' : '<span class="pill">Invite sent</span>') + "</td></tr>";
-      }).join("") + "</tbody></table>" : '<p class="empty">' + (clients.length ? "No match." : "No clients yet. Add your first client above.") + "</p>";
+      }).join("") + "</tbody></table>" : '<p class="empty">' + (clients.length ? "No match." : "Your Flow Family starts here. Add your first member above.") + "</p>";
     $$("tr.click", $("#cTable")).forEach(function (r) { r.addEventListener("click", function () { openClient(+r.dataset.id); }); });
   }
 
@@ -141,9 +141,9 @@
       var openPkgs = d.packages.filter(function (p) { return (p.status === "active" || p.status === "expired") && p.remaining > 0; })
         .sort(function (a, b) { return (a.status === "expired") - (b.status === "expired") || (a.start_date < b.start_date ? -1 : a.start_date > b.start_date ? 1 : a.id - b.id); });
       function pkgName(p) { return p.title + " (" + p.used + "/" + p.total + ")" + (p.status === "active" || p.status === "used" ? "" : " · " + p.status); }
-      box.innerHTML = '<button class="back" type="button" id="backList">All clients</button>' +
+      box.innerHTML = '<button class="back" type="button" id="backList">Flow Family</button>' +
         '<div class="dash-head" style="margin-bottom:20px"><div><h2 style="margin:0;font-size:44px">' + esc(u.name) + '</h2><p class="p-muted" style="margin:6px 0 0">' + esc(F.fmtPhone(u.phone)) + (u.email ? " · " + esc(u.email) : "") +
-        " · client since " + F.fmtDate(u.created_at) + (u.active ? "" : ' · <span class="pill pill--off">Inactive</span>') + "</p></div>" +
+        " · member since " + F.fmtDate(u.created_at) + (u.active ? "" : ' · <span class="pill pill--off">Inactive</span>') + "</p></div>" +
         '<div class="dash-actions"><a class="btn btn--small" target="_blank" rel="noopener" href="' + F.waLink(u.phone, "Namaste " + u.name.split(" ")[0] + " 🙏 ") + '">WhatsApp</a>' +
         '<button class="btn btn--small btn--ghost" id="newInvite" type="button">' + (u.has_password ? "Password reset link" : "New invite link") + "</button></div></div>" +
         '<div id="inviteOut" style="margin-bottom:18px"></div>' +
@@ -331,7 +331,7 @@
       '<button class="btn btn--small btn--ghost" type="button" id="bCancel">Cancel</button></div></form>';
     $("#bCancel").addEventListener("click", function () { $("#bEdit").innerHTML = ""; });
     if (b) $("#bDelete").addEventListener("click", function () {
-      if (!confirm("Delete this batch? Past attendance stays in client records.")) return;
+      if (!confirm("Delete this batch? Past attendance stays in members’ records.")) return;
       F.api("DELETE", "/api/admin/batches/" + b.id).then(function () { toast("Batch deleted"); loadBatches(); }).catch(fail);
     });
     $("#bForm").addEventListener("submit", function (e) {
@@ -367,7 +367,7 @@
         '<div class="panel">' + payTable(d.payments, true) + "</div>";
       $("#pMonth").addEventListener("change", function (e) { loadPayments(e.target.value); });
       $("#pCsv").addEventListener("click", function () {
-        var rows = [["Date", "Client", "Method", "Reference", "Amount (INR)"]].concat(d.payments.map(function (p) { return [p.paid_on, p.name, p.method, p.ref || "", (p.amount_paise / 100).toFixed(2)]; }));
+        var rows = [["Date", "Member", "Method", "Reference", "Amount (INR)"]].concat(d.payments.map(function (p) { return [p.paid_on, p.name, p.method, p.ref || "", (p.amount_paise / 100).toFixed(2)]; }));
         var csv = rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(","); }).join("\n");
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "payments-" + month + ".csv"; a.click();
       });
@@ -379,7 +379,7 @@
   function loadActivity() {
     F.api("GET", "/api/admin/audit").then(function (d) {
       $("#tab-activity").innerHTML = '<div class="panel"><div class="table-wrap"><table class="table"><thead><tr><th>When (UTC)</th><th>Who</th><th>What</th><th>Details</th></tr></thead><tbody>' +
-        d.entries.map(function (e) { return "<tr><td>" + esc(e.ts) + "</td><td>" + esc(e.actor) + "</td><td>" + esc(e.action.replace(/_/g, " ")) + "</td><td>" + esc([e.target, e.details].filter(Boolean).join(" · ")) + "</td></tr>"; }).join("") +
+        d.entries.map(function (e) { return "<tr><td>" + esc(e.ts) + "</td><td>" + esc(e.actor) + "</td><td>" + esc(e.action.replace("client", "member").replace(/_/g, " ")) + "</td><td>" + esc([e.target, e.details].filter(Boolean).join(" · ")) + "</td></tr>"; }).join("") +
         "</tbody></table></div></div>";
     }).catch(fail);
   }

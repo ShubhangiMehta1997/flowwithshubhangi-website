@@ -54,6 +54,7 @@
     show("vLoading");
     F.api("GET", "/api/invite?token=" + encodeURIComponent(tok)).then(function (d) {
       $("#invName").textContent = firstName(d.name);
+      if (!d.firstTime) $("#invEyebrow").textContent = "Set a new password";
       if (d.phone) $("#invPhone").textContent = F.fmtPhone(d.phone);
       $("#consentRow").hidden = !d.needsConsent;
       show("vInvite");
