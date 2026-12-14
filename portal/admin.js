@@ -9,7 +9,7 @@
     ["home", 12, 0, "1 on 1 · 12 sessions"], ["home", 20, 0, "1 on 1 · Mon–Fri"],
     ["trial", 1, 0, "Trial session"]];
   var CHECKS = ["flexibility", "strength", "energy", "sleep", "calm", "pain"];
-  var clients = [], batches = [], current = null;
+  var clients = [], showArchived = false, batches = [], current = null;
 
   if (!F.token()) { location.href = "account.html"; return; }
 
@@ -61,7 +61,7 @@
     F.api("GET", "/api/admin/overview").then(function (d) {
       box.innerHTML =
         '<div class="grid grid--4">' +
-        tile("Flow Family", d.active_clients, "active members, " + d.clients + " in total", "tile--accent") +
+        tile("Flow Family", d.active_clients, "active members" + (d.clients > d.active_clients ? ", " + (d.clients - d.active_clients) + " archived" : ""), "tile--accent") +
         tile("Received this month", F.rupees(d.month_revenue_paise), d.month_payments + " payments") +
         tile("Classes today", d.todays_classes.length, F.fmtDate(d.today)) +
         tile("Running low", d.low_sessions.length, "members with 2 or fewer sessions", d.low_sessions.length ? "tile--warn" : "") +
@@ -99,7 +99,9 @@
         '<form class="panel mini" id="cAdd" hidden style="margin-bottom:18px"><h3>New Flow Family member</h3><div class="row">' +
         '<label>Full name<input name="name" required></label><label>Phone (WhatsApp)<input name="phone" type="tel" placeholder="98200 12345" required></label><label>Email (optional)<input name="email" type="email"></label></div>' +
         '<div><button class="btn btn--small" type="submit">Create &amp; get invite link</button></div><div id="cAddOut"></div></form>' +
+        '<div class="seg seg--list" role="group" aria-label="Show"><button type="button" data-arch="0"></button><button type="button" data-arch="1"></button></div>' +
         '<div class="panel"><div class="table-wrap" id="cTable"></div></div>';
+      $$("[data-arch]", box).forEach(function (b) { b.addEventListener("click", function () { showArchived = b.dataset.arch === "1"; drawClients($("#cSearch").value); }); });
       drawClients("");
       $("#cSearch").addEventListener("input", function (e) { drawClients(e.target.value); });
       $("#cAddBtn").addEventListener("click", function () { $("#cAdd").hidden = !$("#cAdd").hidden; });
@@ -120,13 +122,19 @@
   }
   function drawClients(q) {
     q = q.toLowerCase().trim();
-    var list = clients.filter(function (c) { return !q || c.name.toLowerCase().indexOf(q) >= 0 || (c.email || "").indexOf(q) >= 0 || c.phone.indexOf(q.replace(/\D/g, "") || "~") >= 0; });
+    var gone = clients.filter(function (c) { return !c.active; }).length;
+    if (!gone) showArchived = false;
+    $$("[data-arch]").forEach(function (b) {
+      var a = b.dataset.arch === "1"; b.setAttribute("aria-pressed", a === showArchived);
+      b.textContent = a ? "Archived (" + gone + ")" : "Active (" + (clients.length - gone) + ")"; b.parentNode.hidden = !gone;
+    });
+    var list = clients.filter(function (c) { return !c.active === showArchived; }).filter(function (c) { return !q || c.name.toLowerCase().indexOf(q) >= 0 || (c.email || "").indexOf(q) >= 0 || c.phone.indexOf(q.replace(/\D/g, "") || "~") >= 0; });
     $("#cTable").innerHTML = list.length ? '<table class="table"><thead><tr><th>Member</th><th class="num">Left</th><th class="num">Done</th><th>Last session</th><th>Account</th></tr></thead><tbody>' +
       list.map(function (c) {
         return '<tr class="click" data-id="' + c.id + '"><td><strong>' + esc(c.name) + '</strong><br><span class="p-small p-muted">' + esc(F.fmtPhone(c.phone)) + (c.email ? "<br>" + esc(c.email) : "") + "</span></td>" +
           '<td class="num"><span class="pill ' + (c.remaining <= 2 ? "pill--warn" : "pill--ok") + '">' + c.remaining + '</span></td><td class="num">' + c.total_sessions + "</td><td>" + (c.last_session ? F.fmtDate(c.last_session) : "—") + "</td>" +
-          "<td>" + (!c.active ? '<span class="pill pill--off">Inactive</span>' : c.has_password ? '<span class="pill pill--ok">Signed up</span>' : '<span class="pill">Invite sent</span>') + "</td></tr>";
-      }).join("") + "</tbody></table>" : '<p class="empty">' + (clients.length ? "No match." : "Your Flow Family starts here. Add your first member above.") + "</p>";
+          "<td>" + (!c.active ? '<span class="pill pill--off">Archived</span>' : c.has_password ? '<span class="pill pill--ok">Signed up</span>' : '<span class="pill">Invite sent</span>') + "</td></tr>";
+      }).join("") + "</tbody></table>" : '<p class="empty">' + (clients.length ? (q ? "No match." : "Everyone is archived at the moment.") : "Your Flow Family starts here. Add your first member above.") + "</p>";
     $$("tr.click", $("#cTable")).forEach(function (r) { r.addEventListener("click", function () { openClient(+r.dataset.id); }); });
   }
 
@@ -143,9 +151,10 @@
       function pkgName(p) { return p.title + " (" + p.used + "/" + p.total + ")" + (p.status === "active" || p.status === "used" ? "" : " · " + p.status); }
       box.innerHTML = '<button class="back" type="button" id="backList">Flow Family</button>' +
         '<div class="dash-head" style="margin-bottom:20px"><div><h2 style="margin:0;font-size:44px">' + esc(u.name) + '</h2><p class="p-muted" style="margin:6px 0 0">' + esc(F.fmtPhone(u.phone)) + (u.email ? " · " + esc(u.email) : "") +
-        " · member since " + F.fmtDate(u.created_at) + (u.active ? "" : ' · <span class="pill pill--off">Inactive</span>') + "</p></div>" +
+        " · member since " + F.fmtDate(u.created_at) + (u.active ? "" : ' · <span class="pill pill--off">Archived</span>') + "</p></div>" +
         '<div class="dash-actions"><a class="btn btn--small" target="_blank" rel="noopener" href="' + F.waLink(u.phone, "Namaste " + u.name.split(" ")[0] + " 🙏 ") + '">WhatsApp</a>' +
-        '<button class="btn btn--small btn--ghost" id="newInvite" type="button">' + (u.has_password ? "Password reset link" : "New invite link") + "</button></div></div>" +
+        (u.active ? '<button class="btn btn--small btn--ghost" id="newInvite" type="button">' + (u.has_password ? "Password reset link" : "New invite link") + "</button>" : '<button class="btn btn--small" type="button" data-active="1">Restore</button>') + "</div></div>" +
+        (u.active ? "" : '<div class="panel panel--sand" style="margin-bottom:18px"><p style="margin:0">' + esc(u.name.split(" ")[0]) + " is archived: they can’t sign in and don’t appear in your classes or lists. Everything is kept, and Restore brings it all back.</p></div>") +
         '<div id="inviteOut" style="margin-bottom:18px"></div>' +
         '<div class="grid grid--4">' + tile("Sessions left", s.remaining, "", s.remaining <= 2 ? "tile--warn" : "tile--accent") + tile("Sessions done", s.total, s.first_session ? "since " + F.fmtShort(s.first_session) : "") +
         tile("This month", s.this_month, "") + tile("Week streak", s.streak_weeks, "best " + s.best_streak_weeks) + "</div>" +
@@ -218,7 +227,15 @@
         // Edit details
         '<details class="panel" style="margin-top:18px"><summary style="cursor:pointer">Edit details</summary><form class="mini" id="editForm" style="margin-top:14px"><div class="row">' +
         '<label>Name<input name="name" value="' + esc(u.name) + '"></label><label>Phone<input name="phone"></label><label>Email<input name="email" value="' + esc(u.email || "") + '"></label></div>' +
-        '<div class="btn-row" style="margin-top:4px"><button class="btn btn--small" type="submit">Save</button><button class="btn btn--small btn--ghost" type="button" id="toggleActive">' + (u.active ? "Deactivate account" : "Reactivate account") + "</button></div></form></details>";
+        '<div class="btn-row" style="margin-top:4px"><button class="btn btn--small" type="submit">Save</button></div></form></details>' +
+
+        // Archive or delete
+        '<details class="panel" id="leave" style="margin-top:18px"><summary style="cursor:pointer">Archive or delete member</summary><div class="grid grid--2" style="margin-top:18px">' +
+        "<div><h3>" + (u.active ? "Archive" : "Restore") + '</h3><p class="p-small p-muted">' + (u.active ? "For someone taking a break. They can’t sign in and leave your active list, but all their records stay safe. You can restore them at any time." : "They can sign in again with the same password, and their classes, packages and records return as they were.") +
+        '</p><button class="btn btn--small' + (u.active ? " btn--ghost" : "") + '" type="button" data-active="' + (u.active ? 0 : 1) + '">' + (u.active ? "Archive member" : "Restore member") + "</button></div>" +
+        '<form class="mini" id="delForm"><h3 style="margin:0">Delete permanently</h3><p class="p-small p-muted" style="margin:0">Erases their account, contact details, packages, sessions, notes, health information, check-ins and journal. <strong>This can’t be undone.</strong>' +
+        (d.payments.length ? " Their " + (d.payments.length === 1 ? "payment stays" : d.payments.length + " payments stay") + " in your accounts as “Deleted member”, so your totals remain right. If you need their name in your records, download the CSV from Payments first." : "") +
+        '</p><label><span>Type <strong>' + esc(u.name) + '</strong> to confirm</span><input name="confirm" autocomplete="off" autocapitalize="off"></label><div><button class="btn btn--small btn--danger" type="submit" disabled>Delete permanently</button></div></form></div></details>';
 
       wireClient(id);
     }).catch(fail);
@@ -227,7 +244,7 @@
   function wireClient(id) {
     var u = current.user, box = $("#tab-clients");
     $("#backList").addEventListener("click", loadClients);
-    $("#newInvite").addEventListener("click", function () {
+    if ($("#newInvite")) $("#newInvite").addEventListener("click", function () {
       F.api("POST", "/api/admin/clients/" + id + "/invite").then(function (r) { $("#inviteOut").innerHTML = inviteBlock(u, r.invite_token); }).catch(fail);
     });
     $$("[data-preset]", box).forEach(function (b) {
@@ -258,9 +275,21 @@
     submit("#privForm", "/api/admin/clients/" + id, "PATCH", "Saved");
     F.phoneInput($("#editForm").phone, u.phone);
     submit("#editForm", "/api/admin/clients/" + id, "PATCH", "Details saved");
-    $("#toggleActive").addEventListener("click", function () {
-      if (u.active && !confirm("Deactivate " + u.name + "? They won't be able to sign in until you reactivate them.")) return;
-      F.api("PATCH", "/api/admin/clients/" + id, { active: !u.active }).then(function () { toast("Updated"); openClient(id); }).catch(fail);
+    $$("[data-active]", box).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var on = b.dataset.active === "1";
+        if (!on && !confirm("Archive " + u.name + "? They won't be able to sign in until you restore them. Nothing is deleted.")) return;
+        F.api("PATCH", "/api/admin/clients/" + id, { active: on }).then(function () { toast(u.name.split(" ")[0] + (on ? " is back in the Flow Family" : " is archived")); if (on) { showArchived = false; openClient(id); } else loadClients(); window.scrollTo(0, 0); }).catch(fail);
+      });
+    });
+    var tidy = function (v) { return v.trim().replace(/\s+/g, " ").toLowerCase(); }, del = $("#delForm"), delBtn = $("button", del);
+    del.confirm.addEventListener("input", function () { delBtn.disabled = tidy(del.confirm.value) !== tidy(u.name); });
+    del.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (delBtn.disabled) return;
+      delBtn.disabled = true;
+      F.api("DELETE", "/api/admin/clients/" + id, { confirm: del.confirm.value }).then(function () { toast(u.name + " was deleted"); loadClients(); window.scrollTo(0, 0); })
+        .catch(function (err) { delBtn.disabled = false; fail(err); });
     });
     $$("[data-close],[data-reopen]", box).forEach(function (b) {
       b.addEventListener("click", function () {

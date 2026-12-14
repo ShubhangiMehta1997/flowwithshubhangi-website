@@ -27,6 +27,9 @@
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--stone); border-radius: 999px; background: var(--cream); }
 .seg button { border: 0; border-radius: 999px; background: none; padding: 10px 8px; font: 400 14px var(--sans); color: var(--sage); cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--forest); color: var(--cream); }
+.seg--list { max-width: 320px; margin-bottom: 18px; }
+.btn--danger { background: var(--clay-dark); border-color: var(--clay-dark); color: var(--cream); }
+.btn--danger[disabled] { opacity: .45; cursor: not-allowed; transform: none; }
 .chips--small .chip { display: inline-block; }
 .chips--small .chip span { padding: 7px 12px; font-size: 13px; }
 .note .pill { font-size: 11px; padding: 2px 8px; margin: 0 6px; }
